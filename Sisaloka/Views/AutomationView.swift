@@ -97,7 +97,7 @@ struct AutomationView: View {
                             .font(.caption.monospaced()).foregroundStyle(PayTheme.textPrimary)
                             .padding(10).background(PayTheme.surfaceElevated).clipShape(RoundedRectangle(cornerRadius: 10))
                         Button(copied ? "Copied" : "Copy Apple Pay URL") {
-                            UIPasteboard.general.string = applePayURLTemplate
+                            UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: applePayURLTemplate]], options: [.expirationDate: Date().addingTimeInterval(60), .localOnly: true])
                             copied = true
                         }
                         .buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
@@ -119,7 +119,7 @@ struct AutomationView: View {
                             .font(.caption.monospaced()).foregroundStyle(PayTheme.textPrimary)
                             .padding(10).background(PayTheme.surfaceElevated).clipShape(RoundedRectangle(cornerRadius: 10))
                         Button("Copy notification URL") {
-                            UIPasteboard.general.string = notificationURLTemplate
+                            UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: notificationURLTemplate]], options: [.expirationDate: Date().addingTimeInterval(60), .localOnly: true])
                         }
                         .buttonStyle(.bordered)
                         Text("Needs iOS 27 + Apple Intelligence on, and the card app's payment notifications turned on with previews shown.")

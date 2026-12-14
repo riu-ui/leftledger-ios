@@ -179,6 +179,8 @@ struct ImportSheetView: View {
             defer { isImporting = false }
             guard url.startAccessingSecurityScopedResource() else { resultMessage = "Could not access that file."; return }
             defer { url.stopAccessingSecurityScopedResource() }
+            let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            guard fileSize <= 25_000_000 else { resultMessage = "That file is over 25 MB — too large for a statement import."; return }
             guard let data = try? Data(contentsOf: url) else { resultMessage = "Could not read that file."; return }
             let ext = url.pathExtension.lowercased()
             let source: TransactionSource = ext == "xlsx" ? .xlsxImport : ext == "pdf" ? .pdfImport : .csvImport

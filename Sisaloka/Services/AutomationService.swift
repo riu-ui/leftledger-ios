@@ -133,15 +133,15 @@ enum AutomationService {
         if let text = dict["text"], !text.isEmpty {
             return parseNotificationText(text, source: source)
         }
-        guard let amountRaw = dict["amount"], let amount = Double(amountRaw), amount != 0 else { return nil }
+        guard let amountRaw = dict["amount"], let amount = Double(amountRaw), amount != 0, abs(amount) <= 1_000_000_000_000 else { return nil }
         guard let merchantRaw = dict["merchant"]?.trimmingCharacters(in: .whitespaces), !merchantRaw.isEmpty else { return nil }
         let kind: TransactionKind = (dict["kind"]?.lowercased() == "income") || amount < 0 ? .income : .expense
         let currency = (dict["currency"] ?? "IDR").uppercased()
         let date = parseDate(dict["date"]) ?? Date()
-        let card = (dict["card"] ?? "").trimmingCharacters(in: .whitespaces)
+        let card = String((dict["card"] ?? "").trimmingCharacters(in: .whitespaces).prefix(120))
         let merchant = CategorizationEngine.normalizeMerchant(merchantRaw)
         return AutomationPayment(amount: abs(amount), merchant: merchant,
-                                 rawDescription: merchantRaw,
+                                 rawDescription: String(merchantRaw.prefix(200)),
                                  currencyCode: currency.count == 3 ? currency : "IDR",
                                  cardLabel: card, date: date, kind: kind, source: source)
     }
