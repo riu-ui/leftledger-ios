@@ -159,14 +159,15 @@ struct ReportView: View {
 
     private func exportCSV() {
         let csv = ReportService.csv(for: transactions.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) })
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sisaloka-\(month.monthYearLabel).csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sisaloka-\(UUID().uuidString).csv")
         try? csv.write(to: url, atomically: true, encoding: .utf8)
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
         shareURL = url; showShare = true
     }
     private func exportPDF() {
         let data = ReportService.pdf(for: report)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sisaloka-\(month.monthYearLabel).pdf")
-        try? data.write(to: url)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("sisaloka-\(UUID().uuidString).pdf")
+        try? data.write(to: url, options: [.completeFileProtection])
         shareURL = url; showShare = true
     }
 }

@@ -37,3 +37,14 @@ Fit to continue toward public release after physical iPhone testing and TestFlig
 2. TestFlight to a few testers.
 3. App Store metadata, privacy labels (Data Not Collected while local-only), screenshots, review notes.
 4. No enrolment/submission without owner approval.
+
+## Round 2 hardening (16 December 2026, owner order: fix everything until truly safe)
+
+- Pending automation payment and last-received log moved from UserDefaults (plaintext plist) into Keychain (WhenUnlockedThisDeviceOnly); legacy defaults keys removed on write/clear.
+- Automation notifications are now lock-screen safe: generic "Payment recorded" with no merchant, amount, account, or budget figures.
+- Privacy overlay covers the UI whenever the scene is not active, so the app-switcher snapshot shows a lock screen instead of balances.
+- Automation date clamped to the last 7 days / next hour; currency restricted to a whitelist (IDR/USD/SGD/EUR/GBP/JPY/MYR/AUD).
+- Exported report files use unique names and complete file protection.
+- XLSX inflate already capped at 4 MB per entry; statement file cap 25 MB from round 1 stands.
+
+Still requires physical-device verification: Face ID flow, Shortcut token flow, import parsers, app-switcher snapshot, clipboard expiry. No static audit can prove those.

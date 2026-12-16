@@ -136,13 +136,15 @@ enum AutomationService {
         guard let amountRaw = dict["amount"], let amount = Double(amountRaw), amount != 0, abs(amount) <= 1_000_000_000_000 else { return nil }
         guard let merchantRaw = dict["merchant"]?.trimmingCharacters(in: .whitespaces), !merchantRaw.isEmpty else { return nil }
         let kind: TransactionKind = (dict["kind"]?.lowercased() == "income") || amount < 0 ? .income : .expense
-        let currency = (dict["currency"] ?? "IDR").uppercased()
-        let date = parseDate(dict["date"]) ?? Date()
+        let rawCurrency = (dict["currency"] ?? "IDR").uppercased()
+        let currency = ["IDR","USD","SGD","EUR","GBP","JPY","MYR","AUD"].contains(rawCurrency) ? rawCurrency : "IDR"
+        let parsedDate = parseDate(dict["date"]) ?? Date()
+        let date = min(max(parsedDate, Date().addingTimeInterval(-7 * 24 * 3600)), Date().addingTimeInterval(3600))
         let card = String((dict["card"] ?? "").trimmingCharacters(in: .whitespaces).prefix(120))
         let merchant = CategorizationEngine.normalizeMerchant(merchantRaw)
         return AutomationPayment(amount: abs(amount), merchant: merchant,
                                  rawDescription: String(merchantRaw.prefix(200)),
-                                 currencyCode: currency.count == 3 ? currency : "IDR",
+                                 currencyCode: currency,
                                  cardLabel: card, date: date, kind: kind, source: source)
     }
 
@@ -249,12 +251,12 @@ enum AutomationService {
         if existing.contains(where: { $0.fingerprint == fp }) {
             return AutomationResult(outcome: .duplicate, transaction: nil,
                                     notificationTitle: "Already in Sisaloka",
-                                    notificationBody: "\(payment.merchant) \(payment.amount.asCurrency(payment.currencyCode)) was already recorded — skipped, not imported twice.")
+                                    notificationBody: "That payment was already recorded — skipped, not imported twice.")
         }
         if existing.contains(where: { DuplicateDetector.isFuzzyDuplicate(candidateDate: payment.date, candidateAmount: payment.amount, candidateMerchant: payment.merchant, existing: $0) }) {
             return AutomationResult(outcome: .duplicate, transaction: nil,
                                     notificationTitle: "Already in Sisaloka",
-                                    notificationBody: "\(payment.merchant) \(payment.amount.asCurrency(payment.currencyCode)) looks like a transaction from the last 3 days — skipped as a duplicate.")
+                                    notificationBody: "That payment looks like a recent transaction — skipped as a duplicate.")
         }
         if accounts.first(where: { $0.name == accountName }) == nil {
             let institution = payment.cardLabel.split(separator: " ").first.map(String.init) ?? accountName
@@ -272,26 +274,11 @@ enum AutomationService {
         context.insert(tx)
         try? context.save()
         recordLastReceived(payment: payment, category: category)
-        let body = notificationBody(for: payment, category: category,
-                                    transactions: existing + [tx], budgets: budgets)
+        // Lock-screen safe: no merchant, amount or budget figures in the
+        // notification itself. Details live behind Face ID in the app.
         return AutomationResult(outcome: .inserted, transaction: tx,
-                                notificationTitle: "\(accountName) — \(payment.amount.asCurrency(payment.currencyCode))",
-                                notificationBody: body)
-    }
-
-    private static func notificationBody(for payment: AutomationPayment, category: PayCategory,
-                                         transactions: [PayTransaction], budgets: [PayBudget]) -> String {
-        var body = "\(payment.merchant) · \(category.displayName)"
-        if payment.kind == .expense, let budget = budgets.first(where: { $0.category == category }) {
-            let spent = transactions
-                .filter { $0.category == category && $0.kind == .expense && Calendar.current.isDate($0.date, equalTo: Date(), toGranularity: .month) }
-                .map(\.amount).reduce(0, +)
-            let left = budget.monthlyLimit - spent
-            body += left < 0
-                ? " · Over budget by \((-left).asCurrency(payment.currencyCode))"
-                : " · \(left.asCurrency(payment.currencyCode)) left in \(category.displayName) this month"
-        }
-        return body
+                                notificationTitle: "Payment recorded",
+                                notificationBody: "Open Sisaloka to see the details.")
     }
 
     // ---------- Pending queue (app was locked when the URL arrived) ----------
@@ -310,13 +297,15 @@ enum AutomationService {
             "source": payment.source.rawValue
         ]
         if let data = try? JSONSerialization.data(withJSONObject: payload) {
-            UserDefaults.standard.set(data, forKey: pendingPaymentKey)
+            _ = KeychainService.save(data.base64EncodedString(), for: pendingPaymentKey)
+            UserDefaults.standard.removeObject(forKey: pendingPaymentKey)
         }
         UserDefaults.standard.removeObject(forKey: pendingURLKey)
     }
 
     static func loadPendingPayment() -> AutomationPayment? {
-        guard let data = UserDefaults.standard.data(forKey: pendingPaymentKey),
+        guard let encoded = KeychainService.read(pendingPaymentKey),
+              let data = Data(base64Encoded: encoded),
               let payload = try? JSONSerialization.jsonObject(with: data) as? [String: String],
               let amount = Double(payload["amount"] ?? ""), amount > 0,
               let merchant = payload["merchant"], !merchant.isEmpty else { return nil }
@@ -332,6 +321,7 @@ enum AutomationService {
     }
 
     static func clearPending() {
+        KeychainService.delete(pendingPaymentKey)
         UserDefaults.standard.removeObject(forKey: pendingPaymentKey)
         UserDefaults.standard.removeObject(forKey: pendingURLKey)
     }
@@ -340,11 +330,17 @@ enum AutomationService {
 
     private static func recordLastReceived(payment: AutomationPayment, category: PayCategory) {
         let line = "\(ISO8601DateFormatter().string(from: payment.date)) | \(payment.source.rawValue) | \(payment.merchant) | \(payment.amount) \(payment.currencyCode) | \(category.displayName) | \(accountName(for: payment))"
-        var log = UserDefaults.standard.stringArray(forKey: lastReceivedKey) ?? []
+        var log = lastReceived()
         log.insert(line, at: 0)
-        UserDefaults.standard.set(Array(log.prefix(20)), forKey: lastReceivedKey)
+        if let data = try? JSONSerialization.data(withJSONObject: Array(log.prefix(20))) {
+            _ = KeychainService.save(data.base64EncodedString(), for: lastReceivedKey)
+        }
+        UserDefaults.standard.removeObject(forKey: lastReceivedKey)
     }
     static func lastReceived() -> [String] {
-        UserDefaults.standard.stringArray(forKey: lastReceivedKey) ?? []
+        guard let encoded = KeychainService.read(lastReceivedKey),
+              let data = Data(base64Encoded: encoded),
+              let log = try? JSONSerialization.jsonObject(with: data) as? [String] else { return [] }
+        return log
     }
 }

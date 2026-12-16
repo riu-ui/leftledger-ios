@@ -6,6 +6,7 @@ struct ContentView: View {
     @AppStorage("payflow.hasOnboarded") private var hasOnboarded = false
     @AppStorage("payflow.requireBiometrics") private var requireBiometrics = true
     @State private var showOnboarding = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -13,6 +14,15 @@ struct ContentView: View {
                 LockScreenView()
             } else {
                 MainTabView()
+            }
+        }
+        .overlay {
+            if scenePhase != .active {
+                ZStack {
+                    PayTheme.background.ignoresSafeArea()
+                    Image(systemName: "lock.shield.fill")
+                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
+                }
             }
         }
         .payScreenBackground()
@@ -111,6 +121,15 @@ struct LockScreenView: View {
                 .font(.caption)
                 .foregroundStyle(PayTheme.textMuted)
         }
+        .overlay {
+            if scenePhase != .active {
+                ZStack {
+                    PayTheme.background.ignoresSafeArea()
+                    Image(systemName: "lock.shield.fill")
+                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
+                }
+            }
+        }
         .payScreenBackground()
     }
 }
@@ -147,7 +166,16 @@ struct OnboardingView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .padding(24)
-            .payScreenBackground()
+            .overlay {
+            if scenePhase != .active {
+                ZStack {
+                    PayTheme.background.ignoresSafeArea()
+                    Image(systemName: "lock.shield.fill")
+                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
+                }
+            }
+        }
+        .payScreenBackground()
         }
     }
 }
