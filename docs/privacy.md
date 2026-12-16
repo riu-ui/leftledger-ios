@@ -24,9 +24,9 @@ If you enable automation, Leftledger receives only the payment details your own 
 
 If you scan a paper receipt, Leftledger reads it with Apple's on-device text recognition. The photo is never uploaded, never sent to an external service, and never saved by the app — only the transaction fields you review and confirm are stored on your iPhone. Camera and photo access are used only for a scan you start.
 
-## Face ID and passcode
+## App lock
 
-Face ID or device passcode authentication is handled by iOS. Leftledger does not receive or store your biometric data or device passcode.
+Leftledger has no Face ID or passcode lock of its own (owner decision, 17 Dec 2026). Your records are protected by your iPhone's own lock and by iOS file protection. Anyone who can unlock your iPhone can open Leftledger, so keep your device locked.
 
 ## Data deletion
 

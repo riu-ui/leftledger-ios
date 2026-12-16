@@ -24,8 +24,6 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Leftledger uses Face ID to lock your financial records and unlock them only for you.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Leftledger uses the camera only to scan a paper receipt you choose. The photo is read on this iPhone, never uploaded, and never saved.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -2,49 +2,49 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @EnvironmentObject private var auth: BiometricAuthService
     @AppStorage("payflow.hasOnboarded") private var hasOnboarded = false
-    @AppStorage("payflow.requireBiometrics") private var requireBiometrics = true
     @State private var showOnboarding = false
+    @State private var showSplash = true
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        Group {
-            if requireBiometrics && !auth.isUnlocked {
-                LockScreenView()
-            } else {
-                MainTabView()
-            }
-        }
-        .overlay {
-            if scenePhase != .active {
-                ZStack {
-                    PayTheme.background.ignoresSafeArea()
-                    Image(systemName: "lock.shield.fill")
-                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
+        MainTabView()
+            .overlay { privacyCover }
+            .overlay { splashCover }
+            .payScreenBackground()
+            .task { await finishSplash() }
+            .sheet(isPresented: $showOnboarding) {
+                OnboardingView {
+                    hasOnboarded = true
+                    showOnboarding = false
                 }
             }
-        }
-        .payScreenBackground()
-        .onAppear {
-            auth.refreshBiometryType()
-            if !requireBiometrics { auth.isUnlocked = true }
-            if !hasOnboarded && (!requireBiometrics || auth.isUnlocked) { showOnboarding = true }
-        }
-        .onChange(of: auth.isUnlocked) { _, unlocked in
-            if unlocked && !hasOnboarded { showOnboarding = true }
-        }
-        .sheet(isPresented: $showOnboarding) {
-            OnboardingView {
-                hasOnboarded = true
-                showOnboarding = false
+    }
+
+    @ViewBuilder
+    private var privacyCover: some View {
+        if scenePhase != .active {
+            ZStack {
+                PayTheme.background.ignoresSafeArea()
+                Image(systemName: "lock.shield.fill")
+                    .font(.largeTitle).foregroundStyle(PayTheme.emerald)
             }
         }
-        .task {
-            if requireBiometrics && !auth.isUnlocked {
-                _ = await auth.authenticate()
-            }
+    }
+
+    @ViewBuilder
+    private var splashCover: some View {
+        if showSplash {
+            SplashView()
+                .transition(.opacity)
+                .zIndex(1)
         }
+    }
+
+    private func finishSplash() async {
+        try? await Task.sleep(nanoseconds: 1_100_000_000)
+        withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
+        if !hasOnboarded { showOnboarding = true }
     }
 }
 
@@ -86,45 +86,6 @@ struct MainTabView: View {
     }
 }
 
-struct LockScreenView: View {
-    @EnvironmentObject private var auth: BiometricAuthService
-    var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Image(systemName: "lock.shield.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(PayTheme.emerald)
-            Text("Leftledger")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
-                .tracking(4)
-                .foregroundStyle(PayTheme.textPrimary)
-            Text("Your finances are locked.\nAuthenticate with \(auth.biometryType) to continue.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(PayTheme.textSecondary)
-            Button {
-                Task { _ = await auth.authenticate() }
-            } label: {
-                Label("Unlock with \(auth.biometryType)", systemImage: "faceid")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(PayTheme.emerald)
-                    .foregroundStyle(.black)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-            .padding(.horizontal, 32)
-            if let err = auth.lastError {
-                Text(err).font(.caption).foregroundStyle(PayTheme.danger).padding(.horizontal)
-            }
-            Spacer()
-            Text("Local-first · No banking passwords stored · Face ID only")
-                .font(.caption)
-                .foregroundStyle(PayTheme.textMuted)
-        }
-        .payScreenBackground()
-    }
-}
-
 struct OnboardingView: View {
     var done: () -> Void
     var body: some View {
@@ -137,7 +98,7 @@ struct OnboardingView: View {
                     .foregroundStyle(PayTheme.textSecondary)
                 ForEach([
                     ("tray.and.arrow.down.fill", "Import a statement", "CSV, XLSX or PDF — categorised and deduplicated automatically."),
-                    ("faceid", "Protected by Face ID", "The app locks whenever it leaves the screen."),
+                    ("iphone", "Stays on this iPhone", "Your records never leave this device. There is no account and no server."),
                     ("sparkles", "Local insights", "Insights are computed on your iPhone from your own records."),
                     ("lock.shield", "No bank login", "Import statements you download yourself. Leftledger never asks for a banking password, PIN or OTP."),
                     ("bolt.fill", "Automatic notifications", "Pay with Apple Pay and Leftledger can log it and notify you — set up once in Shortcuts, under Integrations → Automation. It only receives payments you route to it."),

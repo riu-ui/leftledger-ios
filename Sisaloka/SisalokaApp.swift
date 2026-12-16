@@ -14,7 +14,6 @@ final class LeftledgerNotificationDelegate: NSObject, UNUserNotificationCenterDe
 
 @main
 struct SisalokaApp: App {
-    @StateObject private var auth = BiometricAuthService()
     @AppStorage("payflow.hasOnboarded") private var hasOnboarded = false
 
     var sharedModelContainer: ModelContainer = {
@@ -43,27 +42,19 @@ struct SisalokaApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(auth)
                 .modelContainer(sharedModelContainer)
                 .preferredColorScheme(.dark)
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-                    auth.lock() // lock when backgrounded
-                }
                 .onOpenURL { url in
                     // Automation receipt: leftledger://log-payment?... — sent by the
                     // user's own Shortcuts automation (see AutomationService).
                     // Ignored unless Automation is turned on in the app.
                     Task { @MainActor in await handleAutomationURL(url) }
                 }
-                .onChange(of: auth.isUnlocked) { _, unlocked in
-                    // A payment that arrived while the app was locked was
-                    // queued — process it now that Face ID has unlocked.
-                    if unlocked {
-                        Task { @MainActor in await processPendingAutomation() }
-                    }
-                }
                 .task {
                     UNUserNotificationCenter.current().delegate = LeftledgerNotificationDelegate.shared
+                    // No app lock (owner decision 17 Dec 2026): process any
+                    // queued automation payment right away on launch.
+                    await processPendingAutomation()
                 }
         }
     }
@@ -74,11 +65,6 @@ struct SisalokaApp: App {
     private func handleAutomationURL(_ url: URL) async {
         guard UserDefaults.standard.bool(forKey: "payflow.automationEnabled") else { return }
         guard let payment = AutomationService.parse(url: url) else { return }
-        if !auth.isUnlocked {
-            // Never insert while locked — queue it and process after unlock.
-            AutomationService.savePending(payment: payment)
-            return
-        }
         await processPayment(payment)
     }
 

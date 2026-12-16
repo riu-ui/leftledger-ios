@@ -3,14 +3,12 @@ import SwiftData
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var context
-    @EnvironmentObject private var auth: BiometricAuthService
     @Query(sort: \PayTransaction.date, order: .reverse) private var transactions: [PayTransaction]
     @Query private var accounts: [PayAccount]
     @Query private var budgets: [PayBudget]
     @Query private var subscriptions: [PaySubscription]
     @Query private var rules: [MerchantRule]
     @Query private var connections: [BankConnection]
-    @AppStorage("payflow.requireBiometrics") private var requireBiometrics = true
     @AppStorage("payflow.automationEnabled") private var automationEnabled = false
     @AppStorage("payflow.automationNotifications") private var automationNotifications = true
     @State private var showAutomation = false
@@ -34,16 +32,6 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Privacy & security") {
-                    Toggle("Require Face ID / passcode on launch", isOn: $requireBiometrics)
-                        .onChange(of: requireBiometrics) { _, required in
-                            if !required { auth.isUnlocked = true }
-                        }
-                    HStack {
-                        Text("Biometrics available")
-                        Spacer()
-                        Text(auth.biometryAvailable() ? auth.biometryType : "Not available on this device")
-                            .foregroundStyle(PayTheme.textSecondary)
-                    }
                     Text("Financial records stay on this iPhone. Leftledger has no account, no ads and no tracking, and never asks for a banking password, PIN or OTP.")
                         .font(.caption).foregroundStyle(PayTheme.textSecondary)
                     Link("Privacy Policy", destination: URL(string: "https://github.com/riu-ui/leftledger-ios/blob/main/docs/privacy.md")!)

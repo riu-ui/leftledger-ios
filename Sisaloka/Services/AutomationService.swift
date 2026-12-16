@@ -277,7 +277,7 @@ enum AutomationService {
         try? context.save()
         recordLastReceived(payment: payment, category: category)
         // Lock-screen safe: no merchant, amount or budget figures in the
-        // notification itself. Details live behind Face ID in the app.
+        // notification itself. Details live only inside the app.
         return AutomationResult(outcome: .inserted, transaction: tx,
                                 notificationTitle: "Payment recorded",
                                 notificationBody: "Open Leftledger to see the details.")

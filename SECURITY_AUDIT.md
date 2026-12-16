@@ -12,7 +12,7 @@ Fit to continue toward public release after physical iPhone testing and TestFlig
 - No hardcoded API keys, passwords, private keys, or user data in the repo.
 - No bank login, PIN, OTP, full card number, CVV, scraping, SMS/inbox reading, analytics, ads, or external AI.
 - Automation URL requires a per-install 32-byte random token stored in iOS Keychain; constant-ish comparison; rotate supported; token not persisted in the pending queue.
-- Face ID/passcode lock, locks on resign-active, file protection complete entitlement.
+- File protection complete entitlement. (Face ID lock removed 17 Dec 2026, see note below.)
 - Privacy manifest: no tracking, no collected data types, UserDefaults reason CA92.1.
 - Delete ALL data removes models, Keychain secrets, pending automation, and automation history.
 - Demo data is generic; sample statement is synthetic.
@@ -26,7 +26,7 @@ Fit to continue toward public release after physical iPhone testing and TestFlig
 ## Remaining risks (accepted / to verify on device)
 
 - A user who shares their automation URL shares the token; rotation is the remedy. Copy in-app warns about this.
-- Device compromise or an unlocked lost phone exposes local records; Face ID + iPhone passcode are the boundary.
+- Device compromise or an unlocked lost phone exposes local records; the iPhone lock is the boundary (no in-app Face ID lock since 17 Dec 2026).
 - Malicious statement files are parsed locally; size cap added, but parser fuzzing on device is still worthwhile.
 - App-switcher snapshot may briefly show content before lock UI; verify on physical iPhone.
 - Public repo exposes source code (no secrets in it). This is intentional transparency, not a data leak.
@@ -47,7 +47,7 @@ Fit to continue toward public release after physical iPhone testing and TestFlig
 - Exported report files use unique names and complete file protection.
 - XLSX inflate already capped at 4 MB per entry; statement file cap 25 MB from round 1 stands.
 
-Still requires physical-device verification: Face ID flow, Shortcut token flow, import parsers, app-switcher snapshot, clipboard expiry. No static audit can prove those.
+Still requires physical-device verification: splash animation, Shortcut token flow, import parsers, app-switcher snapshot, clipboard expiry. No static audit can prove those.
 
 
 ## Receipt scan (16 December 2026, owner-approved design applied)
@@ -57,3 +57,7 @@ Still requires physical-device verification: Face ID flow, Shortcut token flow, 
 - Parsed total is capped at 1 trillion; raw recognised text stored truncated to 200 characters as the transaction description.
 - `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription` state the on-device, never-uploaded, never-saved behaviour; `docs/privacy.md` and `docs/support.md` updated to match.
 - Still requires physical-device verification: camera scan, photo OCR accuracy on real Indonesian receipts, permission prompts.
+
+## Update 17 Dec 2026 — Face ID lock removed (owner decision)
+
+Owner: "jangan pakek faceid buat apa emg". The biometric gate, lock screen, Settings toggle, `NSFaceIDUsageDescription`, and `BiometricAuthService` were removed; the app opens via a ~1.1s splash straight to Home/onboarding. Kept: app-switcher privacy overlay, generic lock-screen notifications, Keychain automation token, file protection complete. Trade-off recorded honestly: anyone holding the unlocked iPhone can open Leftledger; protection is the device lock.

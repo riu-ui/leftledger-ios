@@ -10,7 +10,6 @@
 		5FFB1E348CF0F88326D2381B /* SisalokaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F1A9D3B771BF055ED610A7 /* SisalokaApp.swift */; };
 		8AE47EC6EE729C3BD43473F2 /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F241DE7A7F60113FCCA10CC3 /* AppModels.swift */; };
 		230E16981D0CB655B22DC5A1 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF5C25582DB9C2A316E581F /* KeychainService.swift */; };
-		90172716C3D85CEED824D921 /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E7D5C1BC0F799BEF6588E5D /* BiometricAuthService.swift */; };
 		4C856B76DC90A4ED29413546 /* CategorizationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6645DFFFB8D84E82554BE9F7 /* CategorizationEngine.swift */; };
 		40C5810C75F5F6913CF9BDBE /* ImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD60BDE01B351BA7CFC7D431 /* ImportService.swift */; };
 		CA1EA718D0EDC52F9BE89111 /* RecurringDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87CE931A2904A6B7D7CD9325 /* RecurringDetector.swift */; };
@@ -36,13 +35,13 @@
 		C0FFEE1020261210ABCDEF01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE1020261210ABCDEF02 /* PrivacyInfo.xcprivacy */; };
 		F189E5F72C8F248A1B281A93 /* ReceiptScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */; };
 		E91B7C42D9F4BB4A633AEFFC /* ReceiptScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */; };
+		0FDD0A384532427A9101C0DD /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D50D14C48444F019C0BF775 /* SplashView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		83F1A9D3B771BF055ED610A7 /* SisalokaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SisalokaApp.swift; sourceTree = "<group>"; };
 		F241DE7A7F60113FCCA10CC3 /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
 		6EF5C25582DB9C2A316E581F /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
-		2E7D5C1BC0F799BEF6588E5D /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
 		6645DFFFB8D84E82554BE9F7 /* CategorizationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorizationEngine.swift; sourceTree = "<group>"; };
 		CD60BDE01B351BA7CFC7D431 /* ImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportService.swift; sourceTree = "<group>"; };
 		87CE931A2904A6B7D7CD9325 /* RecurringDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringDetector.swift; sourceTree = "<group>"; };
@@ -71,6 +70,7 @@
 		E706D039BCEFA7AF830CED7F /* Sisaloka.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sisaloka.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanService.swift; sourceTree = "<group>"; };
 		AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanView.swift; sourceTree = "<group>"; };
+		1D50D14C48444F019C0BF775 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,7 +119,6 @@
 			isa = PBXGroup;
 			children = (
 				6EF5C25582DB9C2A316E581F /* KeychainService.swift */,
-				2E7D5C1BC0F799BEF6588E5D /* BiometricAuthService.swift */,
 				6645DFFFB8D84E82554BE9F7 /* CategorizationEngine.swift */,
 				CD60BDE01B351BA7CFC7D431 /* ImportService.swift */,
 				87CE931A2904A6B7D7CD9325 /* RecurringDetector.swift */,
@@ -148,6 +147,7 @@
 				48D0A433C4CC05F56EB0561C /* SettingsView.swift */,
 				A66A0A6A7B8C9D0E1F23A4B7 /* AutomationView.swift */,
 				AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */,
+				1D50D14C48444F019C0BF775 /* SplashView.swift */,
 				71A9DD4ED6B55095507B5F21 /* Components */,
 			);
 			path = Views;
@@ -252,7 +252,6 @@
 				5FFB1E348CF0F88326D2381B /* SisalokaApp.swift in Sources */,
 				8AE47EC6EE729C3BD43473F2 /* AppModels.swift in Sources */,
 				230E16981D0CB655B22DC5A1 /* KeychainService.swift in Sources */,
-				90172716C3D85CEED824D921 /* BiometricAuthService.swift in Sources */,
 				4C856B76DC90A4ED29413546 /* CategorizationEngine.swift in Sources */,
 				40C5810C75F5F6913CF9BDBE /* ImportService.swift in Sources */,
 				CA1EA718D0EDC52F9BE89111 /* RecurringDetector.swift in Sources */,
@@ -274,6 +273,7 @@
 				A33A0A3A4B5C6D7E8F90A1B4 /* NotificationService.swift in Sources */,
 				A55A0A5A6B7C8D9E0F12A3B6 /* AutomationView.swift in Sources */,
 				E91B7C42D9F4BB4A633AEFFC /* ReceiptScanView.swift in Sources */,
+				0FDD0A384532427A9101C0DD /* SplashView.swift in Sources */,
 				F189E5F72C8F248A1B281A93 /* ReceiptScanService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
