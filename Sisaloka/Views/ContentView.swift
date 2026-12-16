@@ -121,15 +121,6 @@ struct LockScreenView: View {
                 .font(.caption)
                 .foregroundStyle(PayTheme.textMuted)
         }
-        .overlay {
-            if scenePhase != .active {
-                ZStack {
-                    PayTheme.background.ignoresSafeArea()
-                    Image(systemName: "lock.shield.fill")
-                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
-                }
-            }
-        }
         .payScreenBackground()
     }
 }
@@ -166,16 +157,7 @@ struct OnboardingView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .padding(24)
-            .overlay {
-            if scenePhase != .active {
-                ZStack {
-                    PayTheme.background.ignoresSafeArea()
-                    Image(systemName: "lock.shield.fill")
-                        .font(.largeTitle).foregroundStyle(PayTheme.emerald)
-                }
-            }
-        }
-        .payScreenBackground()
+            .payScreenBackground()
         }
     }
 }
