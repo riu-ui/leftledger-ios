@@ -249,7 +249,7 @@ struct BankCardVisual: View {
         }
         .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
         .padding(PayTheme.cardPadding)
-        .background(PayTheme.cardGradient(variant: variant))
+        .background(PayTheme.cardGradientVariant(variant))
         .clipShape(RoundedRectangle(cornerRadius: PayTheme.cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: PayTheme.cornerRadius, style: .continuous)

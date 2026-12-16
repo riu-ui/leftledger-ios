@@ -37,7 +37,7 @@ enum PayTheme {
         colors: [Color(red: 0.165, green: 0.165, blue: 0.176), Color(red: 0.063, green: 0.063, blue: 0.071), Color(red: 0.118, green: 0.122, blue: 0.133)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
     /// Per-card matte variations: orange / copper / graphite, chosen by index.
-    static func cardGradient(variant: Int) -> LinearGradient {
+    static func cardGradientVariant(_ variant: Int) -> LinearGradient {
         switch ((variant % 3) + 3) % 3 {
         case 0:
             return LinearGradient(colors: [Color(red: 0.165, green: 0.165, blue: 0.176), Color(red: 0.063, green: 0.063, blue: 0.071), Color(red: 0.278, green: 0.141, blue: 0.078)],
