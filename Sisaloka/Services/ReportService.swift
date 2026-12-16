@@ -62,7 +62,7 @@ struct ReportService {
             func draw(_ s: String, attrs: [NSAttributedString.Key: Any] = bodyAttrs, gap: CGFloat = 22) {
                 s.draw(at: CGPoint(x: 48, y: y), withAttributes: attrs); y += gap
             }
-            draw("Sisaloka — \(report.month.monthYearLabel)", attrs: titleAttrs, gap: 34)
+            draw("Leftledger — \(report.month.monthYearLabel)", attrs: titleAttrs, gap: 34)
             draw("Income: \(report.income.asCurrency())")
             draw("Expenses: \(report.expenses.asCurrency())")
             draw("Net: \(report.net.asCurrency())")

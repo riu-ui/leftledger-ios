@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// Apple Keychain wrapper for app secrets. Secrets never live in
-/// SwiftData, UserDefaults, logs or files. Sisaloka never stores a
+/// SwiftData, UserDefaults, logs or files. Leftledger never stores a
 /// banking password, PIN or OTP anywhere.
 enum KeychainService {
     static func save(_ value: String, for key: String) -> Bool {

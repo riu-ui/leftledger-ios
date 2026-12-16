@@ -19,7 +19,7 @@ struct BudgetsView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Image(systemName: "target").font(.title2).foregroundStyle(PayTheme.orange)
                             Text("No budgets yet").font(.headline).foregroundStyle(PayTheme.textPrimary)
-                            Text("Add one per category — Sisaloka tracks real spending against it automatically and shows what is left, no manual entry needed.")
+                            Text("Add one per category — Leftledger tracks real spending against it automatically and shows what is left, no manual entry needed.")
                                 .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

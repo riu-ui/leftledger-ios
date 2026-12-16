@@ -1,6 +1,8 @@
-# Sisaloka — Native iOS App
+# Leftledger — Native iOS App
 
 Private, local-first personal finance for iPhone. Single user, no account, no ads, no tracking.
+
+Name history: PAYFLOW → Sisaloka (10 Dec 2026) → **Leftledger** (16 Dec 2026, owner decision — *left* = money left, *ledger* = finance book). The GitHub repository is still `riu-ui/sisaloka-ios` for now; the Xcode target/folder keep the internal Sisaloka name so the existing build workflow keeps working. Automation URLs use `leftledger://log-payment`; legacy `sisaloka://` and `payflow://` remain accepted with the same token.
 
 **iPhone only · Swift · SwiftUI · SwiftData · Swift Charts · Apple Keychain · Face ID**
 
@@ -21,30 +23,30 @@ Private, local-first personal finance for iPhone. Single user, no account, no ad
 
 ## Design — Black & Silver (muted) theme + swipeable cards (20 Nov 2026)
 
-User's direction after grey-navy: black silver, but not too bright ("hitam silver tapi jgn terlalu terang", 20 Nov 2026). Black base with DIM silver — no bright white, no bright silver: header `#0A0A0A`, body `#141414`, cards `#1E1E1E`, accent dim silver `#9CA3AF`, text off-white `#E8E8E8`, secondary dim silver `#8A8F98`. Income is off-white and expenses are dim silver, both with +/− signs. The app forces the dark scheme (`preferredColorScheme(.dark)` in `SisalokaApp.swift`) and applies the near-black header via `payNavBar()`. The physical card visual is black with a muted silver chip.
+User's direction after grey-navy: black silver, but not too bright ("hitam silver tapi jgn terlalu terang", 20 Nov 2026). Black base with DIM silver — no bright white, no bright silver: header `#0A0A0A`, body `#141414`, cards `#1E1E1E`, accent dim silver `#9CA3AF`, text off-white `#E8E8E8`, secondary dim silver `#8A8F98`. Income is off-white and expenses are dim silver, both with +/− signs. The app forces the dark scheme (`preferredColorScheme(.dark)` in `LeftledgerApp.swift`) and applies the near-black header via `payNavBar()`. The physical card visual is black with a muted silver chip.
 
-Cards are swipeable: `CardsCarouselView` in `Views/Components/SharedComponents.swift` is a paging `TabView` — swipe left / right to move between cards, with dots and a `1 / 3` counter. It appears on Home (under the balance) and at the top of Integrations ("Cards & accounts"). Each card shows the institution, `•••• •••• •••• 4321` (last 4 digits only — Sisaloka never stores a full number), and this month's spend on that card from real transactions. With demo data loaded, the carousel shows the reference's three demo cards (BCA •••• 4321, Mandiri •••• 7788, Jago •••• 9911, balance 0 so the demo total is unchanged).
+Cards are swipeable: `CardsCarouselView` in `Views/Components/SharedComponents.swift` is a paging `TabView` — swipe left / right to move between cards, with dots and a `1 / 3` counter. It appears on Home (under the balance) and at the top of Integrations ("Cards & accounts"). Each card shows the institution, `•••• •••• •••• 4321` (last 4 digits only — Leftledger never stores a full number), and this month's spend on that card from real transactions. With demo data loaded, the carousel shows the reference's three demo cards (BCA •••• 4321, Mandiri •••• 7788, Jago •••• 9911, balance 0 so the demo total is unchanged).
 
-## Automation — pay with a card, Sisaloka notifies you
+## Automation — pay with a card, Leftledger notifies you
 
-This is the feature the user asked for on 20 Nov 2026: *when the card is used, Sisaloka automatically logs it and notifies me* — for Apple Pay cards and crypto cards (KAST, Bybit, …) added to Wallet.
+This is the feature the user asked for on 20 Nov 2026: *when the card is used, Leftledger automatically logs it and notifies me* — for Apple Pay cards and crypto cards (KAST, Bybit, …) added to Wallet.
 
-**Honest limit first:** iOS does not let one app silently read another app's notifications, SMS, or Apple Pay history. Sisaloka does not do that. The only route is one **you** set up yourself in Shortcuts, once. Sisaloka only receives a payment you explicitly route to it.
+**Honest limit first:** iOS does not let one app silently read another app's notifications, SMS, or Apple Pay history. Leftledger does not do that. The only route is one **you** set up yourself in Shortcuts, once. Leftledger only receives a payment you explicitly route to it.
 
-**How it works (code: `Services/AutomationService.swift`, `Services/NotificationService.swift`, `Views/AutomationView.swift`, URL scheme `sisaloka://` in `Info.plist`):**
+**How it works (code: `Services/AutomationService.swift`, `Services/NotificationService.swift`, `Views/AutomationView.swift`, URL scheme `leftledger://` in `Info.plist`):**
 
-1. **In Sisaloka:** Integrations → **Set up automation** (or Settings → Automation). Turn on **Receive automations** and **Notify me for each payment**, tap **Allow notifications**.
-2. **Apple Pay — tap to pay (iOS 17+):** Shortcuts → Automation → + → Wallet → Transaction → select your card(s) → **Run Immediately** → Add Action **Open URLs** → paste `sisaloka://log-payment?token=<private-token>&amount=[Amount]&currency=IDR&merchant=[Merchant]&card=[Card]&source=applepay`, replacing the brackets with the Shortcut's Transaction variables. First tap: iPhone asks to open Sisaloka — tap **Always Allow**. Catches tap-to-pay only, not online shopping or physical swipes.
-3. **Card-app notification (iOS 27+):** Shortcuts → Automation → + → App Notification → choose your card app → **Run Immediately** → Add Action **Open URLs** → paste `sisaloka://log-payment?token=<private-token>&text=[Notification Text]&source=notification`. Needs iOS 27 + Apple Intelligence on, and the card app's payment notifications on with previews shown. Sisaloka parses amount / merchant / card from that text on-device; if no amount can be found it **rejects** the payment instead of guessing.
-4. **What Sisaloka does on receipt:** parses `sisaloka://log-payment?...` in `SisalokaApp.onOpenURL`, categorises with the same engine as imports, **dedups** (exact fingerprint + fuzzy ±3-day — a payment is never logged twice), creates one account per card label (e.g. `Demo Card •••• 1234`), and fires a **local** notification: e.g. `Demo Card •••• 1234 — Rp 45.000 · Coffee Shop · Dining · Rp 155.000 left in Dining this month` (budget line only when a budget exists for that category). If the app was locked when the payment arrived, it is queued and processed after Face ID unlock — never inserted while locked.
+1. **In Leftledger:** Integrations → **Set up automation** (or Settings → Automation). Turn on **Receive automations** and **Notify me for each payment**, tap **Allow notifications**.
+2. **Apple Pay — tap to pay (iOS 17+):** Shortcuts → Automation → + → Wallet → Transaction → select your card(s) → **Run Immediately** → Add Action **Open URLs** → paste `leftledger://log-payment?token=<private-token>&amount=[Amount]&currency=IDR&merchant=[Merchant]&card=[Card]&source=applepay`, replacing the brackets with the Shortcut's Transaction variables. First tap: iPhone asks to open Leftledger — tap **Always Allow**. Catches tap-to-pay only, not online shopping or physical swipes.
+3. **Card-app notification (iOS 27+):** Shortcuts → Automation → + → App Notification → choose your card app → **Run Immediately** → Add Action **Open URLs** → paste `leftledger://log-payment?token=<private-token>&text=[Notification Text]&source=notification`. Needs iOS 27 + Apple Intelligence on, and the card app's payment notifications on with previews shown. Leftledger parses amount / merchant / card from that text on-device; if no amount can be found it **rejects** the payment instead of guessing.
+4. **What Leftledger does on receipt:** parses `leftledger://log-payment?...` in `LeftledgerApp.onOpenURL`, categorises with the same engine as imports, **dedups** (exact fingerprint + fuzzy ±3-day — a payment is never logged twice), creates one account per card label (e.g. `Demo Card •••• 1234`), and fires a **local** notification: e.g. `Demo Card •••• 1234 — Rp 45.000 · Coffee Shop · Dining · Rp 155.000 left in Dining this month` (budget line only when a budget exists for that category). If the app was locked when the payment arrived, it is queued and processed after Face ID unlock — never inserted while locked.
 5. **Test without a real card:** Automation screen → **Simulate an Apple Pay payment** inserts one labelled simulated payment (Starbucks, Rp 45.000, KAST •••• 1234) through the same code path. Run it twice: the second run must report **duplicate**, proving dedup works.
 
 **What it cannot do:** read a card's history by itself, catch a payment when the automation is off or was never set up, or log a payment whose notification text contains no amount. A crypto card that is not in Apple Pay and whose app sends no payment notification cannot trigger this — CSV import remains the fallback for those. Bybit also offers a read-only API key for card history (polling, minutes of delay, not instant) — not built in; the Shortcuts route above is the instant one.
 
 ## Automation (the primary workflow is import, not manual entry)
 
-- **Ingestion:** CSV, XLSX and PDF statement imports via the system file picker (`Transactions → Import` or `Home → Import statement`). A sample file is included: `Sisaloka/Resources/SampleStatements/sample-statement.csv`.
-- **Categorisation:** keyword rules + merchant normalisation (`AMZN MKTP US*…` → Amazon). Correct a category once in a transaction's detail view and Sisaloka saves a `MerchantRule` — future imports from that merchant use it automatically.
+- **Ingestion:** CSV, XLSX and PDF statement imports via the system file picker (`Transactions → Import` or `Home → Import statement`). A sample file is included: `Leftledger/Resources/SampleStatements/sample-statement.csv`.
+- **Categorisation:** keyword rules + merchant normalisation (`AMZN MKTP US*…` → Amazon). Correct a category once in a transaction's detail view and Leftledger saves a `MerchantRule` — future imports from that merchant use it automatically.
 - **Duplicate detection:** exact fingerprint (date + amount + normalised merchant + account) plus a fuzzy check (same amount + merchant within ±3 days). Duplicates are counted and skipped, never imported twice.
 - **Recurring detection:** see Subscriptions above. Nothing is created as a subscription until you tap **Track**.
 - **Forecasting:** last-3-months average income/expenses; labelled low-confidence with fewer than 10 transactions.
@@ -55,10 +57,10 @@ This is the feature the user asked for on 20 Nov 2026: *when the card is used, S
 - **Local-only.** SwiftData on-device. This build has no iCloud sync.
 - **No bank connectivity.** This build does not connect to banks or aggregators. Statement files are selected by the user and processed on-device.
 - **Never scrape banking websites. Never ask for a banking password, PIN or OTP.** There is nowhere in the app to enter one, and no code path that logs in to a bank for you.
-- **No SMS / inbox access.** Email ingestion means: save a statement attachment from Mail/Gmail to Files, then import it. Sisaloka does not read your inbox or SMS. **Automation is the one exception, and it is user-routed, not app-read:** Sisaloka only receives a payment when your own Shortcuts automation sends it via `sisaloka://log-payment?...`. It never reads other apps, notifications or SMS by itself, and a `sisaloka://` link does nothing while Automation is off.
+- **No SMS / inbox access.** Email ingestion means: save a statement attachment from Mail/Gmail to Files, then import it. Leftledger does not read your inbox or SMS. **Automation is the one exception, and it is user-routed, not app-read:** Leftledger only receives a payment when your own Shortcuts automation sends it via `leftledger://log-payment?...`. It never reads other apps, notifications or SMS by itself, and a `leftledger://` link does nothing while Automation is off.
 - **Secrets in Keychain only.** Bank API tokens and any external-AI key live in Apple Keychain (`KeychainService`), never in SwiftData, UserDefaults, logs or files.
 - **Local insights only.** No financial records are sent to an external AI service.
-- **Face ID.** The app locks on launch and when backgrounded (`LocalAuthentication`). No Sisaloka password exists; device passcode is the only fallback, handled by the system.
+- **Face ID.** The app locks on launch and when backgrounded (`LocalAuthentication`). No Leftledger password exists; device passcode is the only fallback, handled by the system.
 
 ## Requirements
 
@@ -71,16 +73,16 @@ This is the feature the user asked for on 20 Nov 2026: *when the card is used, S
 
 ### 1. Open the project
 ```bash
-unzip Sisaloka.zip
-cd Sisaloka
-open Sisaloka.xcodeproj
+unzip Leftledger.zip
+cd Leftledger
+open Leftledger.xcodeproj
 ```
-Or double-click `Sisaloka.xcodeproj` in Finder.
+Or double-click `Leftledger.xcodeproj` in Finder.
 
 ### 2. Signing (first time only)
-1. In Xcode, select the **Sisaloka** target → **Signing & Capabilities**.
+1. In Xcode, select the **Leftledger** target → **Signing & Capabilities**.
 2. Tick **Automatically manage signing**.
-3. Choose your Team (your Apple ID). If Xcode warns about the bundle ID, keep bundle ID `id.riulexi.sisaloka` unless App Store Connect requires a different unique identifier — keep it consistent everywhere.
+3. Choose your Team (your Apple ID). If Xcode warns about the bundle ID, keep bundle ID `id.riulexi.leftledger` unless App Store Connect requires a different unique identifier — keep it consistent everywhere.
 4. The entitlements file only requests complete file protection. This build has no iCloud capability.
 
 ### 3. Run on Simulator (fastest first test)
@@ -92,13 +94,13 @@ Or double-click `Sisaloka.xcodeproj` in Finder.
 1. Connect the iPhone by USB (or Wi-Fi after first pairing).
 2. Select your iPhone as the run destination, press **⌘R**.
 3. First launch on the device: **Settings → General → VPN & Device Management → [your Apple ID] → Trust** (free personal team only; paid team usually skips this).
-4. Grant Face ID when prompted — the usage string is in `Sisaloka/Info.plist` (`NSFaceIDUsageDescription`).
+4. Grant Face ID when prompted — the usage string is in `Leftledger/Info.plist` (`NSFaceIDUsageDescription`).
 
 ## First-run test checklist (do this before trusting any number)
 
 1. **Launch** — onboarding appears once, then the lock screen. Unlock with Face ID / passcode.
 2. **Demo data (optional)** — Settings → **Load demo data**. Home, Analytics and AI should populate immediately. Every demo row is labelled **Demo Data**. The cards carousel should show 3 demo cards (BCA •••• 4321, Mandiri •••• 7788, Jago •••• 9911) — swipe left / right between them. Delete it in Settings → **Delete demo data** before importing real statements.
-3. **Import the sample statement** — Home → **Import statement** → choose `Sisaloka/Resources/SampleStatements/sample-statement.csv` (copy it to the Mac first, or AirDrop it to the phone and pick it from Files). Expect: **11 rows parsed, 11 imported, 0 duplicates**. Re-import the same file: expect **0 imported, 11 duplicates skipped**.
+3. **Import the sample statement** — Home → **Import statement** → choose `Leftledger/Resources/SampleStatements/sample-statement.csv` (copy it to the Mac first, or AirDrop it to the phone and pick it from Files). Expect: **11 rows parsed, 11 imported, 0 duplicates**. Re-import the same file: expect **0 imported, 11 duplicates skipped**.
 4. **Categorisation learning** — open a transaction, change its category, Save. Import a new statement containing the same merchant: it should arrive with your corrected category.
 5. **Subscriptions** — with demo data loaded, Subscriptions should offer Netflix / Spotify as detected candidates (monthly, 3 occurrences). Tap **Track** on one and confirm the monthly total updates.
 6. **Budgets** — Budgets → **Add budget** (e.g. Groceries $400). Progress should reflect real imported spending for the current month.
@@ -121,17 +123,17 @@ Or double-click `Sisaloka.xcodeproj` in Finder.
 ## Project structure
 
 ```
-Sisaloka.xcodeproj/            Xcode project (iOS 17, iPhone only, no dependencies)
-Sisaloka/
-  SisalokaApp.swift            @main, SwiftData ModelContainer (local-first)
+Leftledger.xcodeproj/            Xcode project (iOS 17, iPhone only, no dependencies)
+Leftledger/
+  LeftledgerApp.swift            @main, SwiftData ModelContainer (local-first)
   Info.plist                  Face ID usage string, orientations
-  Sisaloka.entitlements        Data protection only
+  Leftledger.entitlements        Data protection only
   Models/AppModels.swift      SwiftData: PayTransaction, PayAccount, PayBudget,
                               PaySubscription, MerchantRule, BankConnection
   Services/
     CategorizationEngine.swift  Merchant normalisation, keyword rules, duplicates
     ImportService.swift         CSV / XLSX (ZIP+XML) / PDF (PDFKit) import + apply
-    AutomationService.swift     Receives Shortcuts automations (sisaloka://log-payment),
+    AutomationService.swift     Receives Shortcuts automations (leftledger://log-payment),
                                 dedup + categorise + per-card accounts + pending queue
     NotificationService.swift   Local notifications for received payments + test
     RecurringDetector.swift     Recurring detection + ForecastEngine
@@ -163,11 +165,11 @@ Sisaloka/
 Verified on Linux (no Xcode available here):
 - 25 Swift files, all braces/parens balanced, no duplicate type names
 - `project.pbxproj` references every Swift file; every referenced file exists
-- `Info.plist` and `Sisaloka.entitlements` parse as valid plists; asset catalog JSON is valid
+- `Info.plist` and `Leftledger.entitlements` parse as valid plists; asset catalog JSON is valid
 - No code path requests a banking password, PIN, OTP, SMS access or website scraping (the only matches are "never do this" statements)
 
 **Not verified:** compiling in Xcode, running on Simulator, running on a real iPhone, Face ID on-device, XLSX decompression against every bank's workbook, PDF parsing against every bank's layout. Run the checklist above and treat anything that fails there as a bug to fix before relying on the app.
 
 ## Privacy summary
 
-Your transactions stay on your iPhone. Sisaloka has no server, no account, and no analytics.
+Your transactions stay on your iPhone. Leftledger has no server, no account, and no analytics.

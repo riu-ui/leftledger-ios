@@ -2,7 +2,7 @@ import Foundation
 import LocalAuthentication
 
 /// Face ID / Touch ID gate. The app locks on launch and when backgrounded.
-/// No fallback password is stored by Sisaloka — device passcode is the
+/// No fallback password is stored by Leftledger — device passcode is the
 /// only fallback, handled by the system LAContext itself.
 @MainActor
 final class BiometricAuthService: ObservableObject {
@@ -26,12 +26,12 @@ final class BiometricAuthService: ObservableObject {
         }
     }
 
-    func authenticate(reason: String = "Unlock Sisaloka") async -> Bool {
+    func authenticate(reason: String = "Unlock Leftledger") async -> Bool {
         let ctx = LAContext()
         ctx.localizedCancelTitle = "Cancel"
         var err: NSError?
         guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
-            // Device without biometrics: fall back to device passcode, never a Sisaloka password.
+            // Device without biometrics: fall back to device passcode, never a Leftledger password.
             return await authenticateWithPasscode()
         }
         do {
@@ -48,7 +48,7 @@ final class BiometricAuthService: ObservableObject {
     private func authenticateWithPasscode() async -> Bool {
         let ctx = LAContext()
         do {
-            let ok = try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Sisaloka with device passcode")
+            let ok = try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Leftledger with device passcode")
             isUnlocked = ok
             if ok { lastError = nil }
             return ok

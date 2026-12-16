@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Sisaloka design system — HITAM ORANYE theme (owner-approved 16 Dec 2026
+// Leftledger design system — HITAM ORANYE theme (owner-approved 16 Dec 2026
 // from his reference image): near-black #17181A surfaces, vivid orange
 // #FF6A2B accent, warm taupe #B8A894 support, off-white #F2EFE9 text.
 // Income is off-white, expenses are warm gray, both with +/− signs.

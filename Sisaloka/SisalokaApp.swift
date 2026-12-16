@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import UserNotifications
 
-/// Shows automation notifications as a banner even while Sisaloka is open.
-final class SisalokaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
-    static let shared = SisalokaNotificationDelegate()
+/// Shows automation notifications as a banner even while Leftledger is open.
+final class LeftledgerNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = LeftledgerNotificationDelegate()
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
@@ -50,7 +50,7 @@ struct SisalokaApp: App {
                     auth.lock() // lock when backgrounded
                 }
                 .onOpenURL { url in
-                    // Automation receipt: sisaloka://log-payment?... — sent by the
+                    // Automation receipt: leftledger://log-payment?... — sent by the
                     // user's own Shortcuts automation (see AutomationService).
                     // Ignored unless Automation is turned on in the app.
                     Task { @MainActor in await handleAutomationURL(url) }
@@ -63,7 +63,7 @@ struct SisalokaApp: App {
                     }
                 }
                 .task {
-                    UNUserNotificationCenter.current().delegate = SisalokaNotificationDelegate.shared
+                    UNUserNotificationCenter.current().delegate = LeftledgerNotificationDelegate.shared
                 }
         }
     }

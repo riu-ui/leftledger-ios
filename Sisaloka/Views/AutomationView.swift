@@ -8,7 +8,7 @@ import UIKit
 // side: turn it on, grant notifications, follow the Shortcuts steps once,
 // then test it with a simulated payment before any real card is involved.
 // Every step is on-device and user-initiated — see AutomationService.swift
-// for what Sisaloka does and does not read.
+// for what Leftledger does and does not read.
 
 struct AutomationView: View {
     @Environment(\.modelContext) private var context
@@ -26,10 +26,10 @@ struct AutomationView: View {
     /// Templates include this install's secret token. [Amount] etc. are
     /// placeholders the user replaces with the Shortcut's own variables.
     private var applePayURLTemplate: String {
-        "sisaloka://log-payment?token=\(secret ?? "TOKEN_UNAVAILABLE")&amount=[Amount]&currency=IDR&merchant=[Merchant]&card=[Card]&source=applepay"
+        "leftledger://log-payment?token=\(secret ?? "TOKEN_UNAVAILABLE")&amount=[Amount]&currency=IDR&merchant=[Merchant]&card=[Card]&source=applepay"
     }
     private var notificationURLTemplate: String {
-        "sisaloka://log-payment?token=\(secret ?? "TOKEN_UNAVAILABLE")&text=[Notification%20Text]&source=notification"
+        "leftledger://log-payment?token=\(secret ?? "TOKEN_UNAVAILABLE")&text=[Notification%20Text]&source=notification"
     }
 
     var body: some View {
@@ -38,9 +38,9 @@ struct AutomationView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHeader(title: "Automatic notifications")
-                        Text("When you pay with a card in Apple Pay, or your card app posts a payment notification, Sisaloka can log it and notify you — “Demo Card •••• 1234 — Rp 45.000 · Coffee Shop”.")
+                        Text("When you pay with a card in Apple Pay, or your card app posts a payment notification, Leftledger can log it and notify you — “Demo Card •••• 1234 — Rp 45.000 · Coffee Shop”.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                        Text("How it works: you create the automation yourself in Shortcuts (steps below). Sisaloka never reads other apps, SMS or notifications by itself — it only receives the payment you explicitly route to it. No bank password, PIN or OTP is ever involved.")
+                        Text("How it works: you create the automation yourself in Shortcuts (steps below). Leftledger never reads other apps, SMS or notifications by itself — it only receives the payment you explicitly route to it. No bank password, PIN or OTP is ever involved.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                     }
                     .payCard()
@@ -49,12 +49,12 @@ struct AutomationView: View {
                         SectionHeader(title: "Switches")
                         Toggle("Receive automations", isOn: $automationEnabled)
                         Toggle("Notify me for each payment", isOn: $automationNotifications)
-                        Text("If “Receive automations” is off, a sisaloka:// link does nothing — the payment is ignored, not stored.")
+                        Text("If “Receive automations” is off, a leftledger:// link does nothing — the payment is ignored, not stored.")
                             .font(.caption).foregroundStyle(PayTheme.textSecondary)
                         Button("Allow notifications") {
                             Task {
                                 let ok = await NotificationService.requestAuthorization()
-                                message = ok ? "Notifications allowed." : "Notifications not allowed — turn them on in iPhone Settings → Sisaloka → Notifications."
+                                message = ok ? "Notifications allowed." : "Notifications not allowed — turn them on in iPhone Settings → Leftledger → Notifications."
                             }
                         }
                         .buttonStyle(.bordered)
@@ -68,7 +68,7 @@ struct AutomationView: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "Private automation token")
-                        Text("Your Shortcut URL contains a private token generated on this iPhone and stored in Keychain. Links without it are rejected, so another app cannot insert a fake payment just by opening a sisaloka:// link. Do not share the copied URL.")
+                        Text("Your Shortcut URL contains a private token generated on this iPhone and stored in Keychain. Links without it are rejected, so another app cannot insert a fake payment just by opening a leftledger:// link. Do not share the copied URL.")
                             .font(.caption).foregroundStyle(PayTheme.textSecondary)
                         Button("Rotate token") {
                             if let rotated = AutomationService.rotateAutomationSecret() {
@@ -89,7 +89,7 @@ struct AutomationView: View {
                             "Shortcuts → Automation → + → Wallet → Transaction.",
                             "Select the card(s) you pay with in Wallet. Choose “Run Immediately”, no confirmation.",
                             "Add Action → “Open URLs”, paste the URL below. Replace [Amount], [Merchant] and [Card] with the Shortcut's Transaction variables.",
-                            "Done. The first time you tap to pay, iPhone asks to open Sisaloka — tap “Always Allow”.",
+                            "Done. The first time you tap to pay, iPhone asks to open Leftledger — tap “Always Allow”.",
                         ], id: \.self) { line in
                             Label(line, systemImage: "1.circle").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         }
@@ -111,7 +111,7 @@ struct AutomationView: View {
                         ForEach([
                             "Shortcuts → Automation → + → App Notification → choose your card app. Choose “Run Immediately”.",
                             "Add Action → “Open URLs”, paste the URL below. Replace [Notification Text] with the notification's text variable.",
-                            "Sisaloka reads the amount, merchant and card from that text on-device. If no amount can be found, it rejects the payment instead of guessing — check the automation, don't expect a wrong transaction.",
+                            "Leftledger reads the amount, merchant and card from that text on-device. If no amount can be found, it rejects the payment instead of guessing — check the automation, don't expect a wrong transaction.",
                         ], id: \.self) { line in
                             Label(line, systemImage: "2.circle").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         }

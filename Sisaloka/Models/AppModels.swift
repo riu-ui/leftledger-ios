@@ -17,8 +17,8 @@ enum TransactionSource: String, Codable, CaseIterable {
     case demo = "Demo Data"
     /// Live payment routed in by the user via a Shortcuts automation
     /// (Apple Pay Wallet trigger, or a card-app notification trigger).
-    /// Sisaloka never reads another app by itself — the user explicitly
-    /// routes the payment to Sisaloka with their own automation.
+    /// Leftledger never reads another app by itself — the user explicitly
+    /// routes the payment to Leftledger with their own automation.
     case applePayAutomation = "Apple Pay Automation"
     case cardNotification = "Card Notification"
     /// Paper receipt scanned by the user; OCR runs on-device and the
@@ -156,7 +156,7 @@ final class PayAccount {
     var currencyCode: String
     var lastSyncAt: Date?
     var isDemo: Bool
-    /// Last 4 digits only. Sisaloka never stores a full card number.
+    /// Last 4 digits only. Leftledger never stores a full card number.
     var last4: String = ""
     /// Credit limit for credit cards; 0 for debit/accounts.
     var creditLimit: Double = 0

@@ -56,7 +56,7 @@ struct SubscriptionsView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "Active subscriptions")
                         if active.isEmpty {
-                            Text("None tracked yet. Import statements and Sisaloka will detect recurring charges, or add one manually below.")
+                            Text("None tracked yet. Import statements and Leftledger will detect recurring charges, or add one manually below.")
                                 .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         }
                         ForEach(active) { s in

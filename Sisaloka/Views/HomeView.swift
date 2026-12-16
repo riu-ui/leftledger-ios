@@ -75,7 +75,7 @@ struct HomeView: View {
                 .padding()
             }
             .background(PayTheme.background.ignoresSafeArea())
-            .navigationTitle("Sisaloka")
+            .navigationTitle("Leftledger")
             .payNavBar()
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showImporter = true } label: { Image(systemName: "plus.circle.fill").foregroundStyle(PayTheme.emerald) } } }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
@@ -202,7 +202,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Image(systemName: "tray.and.arrow.down.fill").font(.title2).foregroundStyle(PayTheme.emerald)
                     Text("Your money story starts with one statement.").font(.headline).foregroundStyle(PayTheme.textPrimary)
-                    Text("Import CSV, XLSX or PDF. Sisaloka categorises, deduplicates and builds the picture automatically.").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+                    Text("Import CSV, XLSX or PDF. Leftledger categorises, deduplicates and builds the picture automatically.").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                     HStack(spacing: 10) {
                         Button("Scan receipt") { showReceiptScan = true }.buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
                         Button("Import statement") { showImporter = true }.buttonStyle(.bordered).tint(PayTheme.orange)

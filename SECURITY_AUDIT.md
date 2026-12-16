@@ -1,4 +1,4 @@
-# Sisaloka pre-public security audit
+# Leftledger pre-public security audit
 
 Date: 14 December 2026. Scope: static code audit of the iOS app in this repo. Not a substitute for physical-device testing or an external penetration test.
 

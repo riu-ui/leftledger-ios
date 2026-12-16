@@ -223,4 +223,4 @@ Masih belum selesai:
 
 ## Rename applied 10 December 2026
 
-User selected **Sisaloka**. Local project now uses display name/target/product Sisaloka, bundle ID `id.riulexi.sisaloka`, primary automation scheme `sisaloka://`, and legacy `payflow://` acceptance. Privacy/support docs were renamed locally; live GitHub copies must be updated before submission. Final App Store Connect name availability and trademark clearance remain unverified.
+User selected **Leftledger**. Local project now uses display name/target/product Leftledger, bundle ID `id.riulexi.leftledger`, primary automation scheme `leftledger://`, and legacy `payflow://` acceptance. Privacy/support docs were renamed locally; live GitHub copies must be updated before submission. Final App Store Connect name availability and trademark clearance remain unverified.

@@ -3,7 +3,7 @@ import UserNotifications
 
 // MARK: - Local notifications for automation receipts
 //
-// Sisaloka has no server and sends nothing anywhere. These are LOCAL
+// Leftledger has no server and sends nothing anywhere. These are LOCAL
 // notifications, scheduled on the iPhone itself, only when:
 //   1. the user turned Automation on (Settings / Integrations), AND
 //   2. the user granted notification permission, AND
@@ -45,7 +45,7 @@ enum NotificationService {
     /// before any real card is involved. Uses clearly-labelled demo text.
     static func notifyTest() {
         let content = UNMutableNotificationContent()
-        content.title = "Sisaloka — test notification"
+        content.title = "Leftledger — test notification"
         content.body = "This is a test. A real payment would read e.g. “Demo Card •••• 1234 — Rp 45.000 · Coffee Shop · Dining”."
         content.sound = .default
         let request = UNNotificationRequest(identifier: "payflow.automation.test",

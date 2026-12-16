@@ -50,7 +50,7 @@ struct TransactionsView: View {
                         Text(transactions.isEmpty ? "No transactions yet" : "Nothing matches")
                             .font(.headline).foregroundStyle(PayTheme.textPrimary)
                         Text(transactions.isEmpty
-                             ? "Scan a receipt or import a statement — Sisaloka categorises it for you."
+                             ? "Scan a receipt or import a statement — Leftledger categorises it for you."
                              : "Try a different search or category filter.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                             .multilineTextAlignment(.center)
@@ -151,7 +151,7 @@ struct TransactionDetailView: View {
                     LabeledContent("Sync status", value: tx.syncStatus.rawValue)
                     LabeledContent("Fingerprint", value: String(tx.fingerprint.prefix(24)) + "…")
                 }
-                Section("Category — correcting this teaches Sisaloka") {
+                Section("Category — correcting this teaches Leftledger") {
                     Picker("Category", selection: $selectedCategory) {
                         ForEach(PayCategory.allCases) { c in Text(c.displayName).tag(c) }
                     }
@@ -194,7 +194,7 @@ struct ImportSheetView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Import a bank statement")
                     .font(.title2.bold()).foregroundStyle(PayTheme.textPrimary)
-                Text("Choose a CSV, XLSX or PDF statement downloaded from your bank. Sisaloka categorises each row, detects duplicates, and shows the source and sync status of every transaction.")
+                Text("Choose a CSV, XLSX or PDF statement downloaded from your bank. Leftledger categorises each row, detects duplicates, and shows the source and sync status of every transaction.")
                     .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                 VStack(alignment: .leading, spacing: 10) {
                     Label("CSV — most reliable, works with almost every bank", systemImage: "tablecells")

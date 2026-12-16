@@ -6,28 +6,28 @@ import SwiftData
 //
 // What this is — and what it is NOT.
 //
-// The user asked: "when the card is used, Sisaloka notifies me automatically."
+// The user asked: "when the card is used, Leftledger notifies me automatically."
 // On iOS there is no API for one app to silently read another app's
-// notifications, SMS, or Apple Pay history. Sisaloka does NOT do that.
+// notifications, SMS, or Apple Pay history. Leftledger does NOT do that.
 //
 // The only honest route is one the user sets up themselves, in Shortcuts:
 //   1. Apple Pay (Wallet) trigger — iOS 17+: Shortcuts fires when the user
 //      taps to pay with Apple Pay, and passes amount + merchant + card to
-//      Sisaloka through the sisaloka:// URL below.
+//      Leftledger through the leftledger:// URL below.
 //   2. Notification trigger — iOS 27+: Shortcuts fires when the card app posts a payment notification, and passes that
-//      notification's text to Sisaloka the same way.
+//      notification's text to Leftledger the same way.
 //
 // In both cases the data arrives because the USER routed it, on their own
 // iPhone, in an automation they created. No bank password, PIN, OTP,
 // SMS access, or background reading of other apps is involved. If the
 // automation is off, nothing arrives. If the user never sets it up,
-// Sisaloka behaves exactly as before (CSV / XLSX / PDF import).
+// Leftledger behaves exactly as before (CSV / XLSX / PDF import).
 //
 // URL contract (Shortcuts "Open URLs" action):
-//   sisaloka://log-payment?token=<per-install secret>&amount=45000
+//   leftledger://log-payment?token=<per-install secret>&amount=45000
 //       &currency=IDR&merchant=Coffee%20Shop&card=Demo%20Card%20%E2%80%A2%E2%80%A2%E2%80%A2%E2%80%A2%201234
 //       &source=applepay&date=2026-11-20T00:30:00Z
-//   sisaloka://log-payment?token=<per-install secret>
+//   leftledger://log-payment?token=<per-install secret>
 //       &text=<URL-encoded notification text>&source=notification
 //
 //   token     required, generated on-device and stored only in Keychain
@@ -75,8 +75,10 @@ struct AutomationResult {
 
 enum AutomationService {
 
-    static let scheme = "sisaloka"
-    static let legacyScheme = "payflow"
+    static let scheme = "leftledger"
+    /// Earlier names stay accepted (with the same token) so existing
+    /// Shortcuts keep working: Sisaloka, then PAYFLOW before it.
+    static let legacySchemes = ["sisaloka", "payflow"]
     static let pendingURLKey = "payflow.automation.pendingURL" // legacy cleanup only
     static let pendingPaymentKey = "sisaloka.automation.pendingPayment"
     static let lastReceivedKey = "payflow.automation.lastReceived"
@@ -119,11 +121,11 @@ enum AutomationService {
 
     // ---------- URL parsing ----------
 
-    /// Parse a sisaloka://log-payment URL. Returns nil when the URL is not
+    /// Parse a leftledger://log-payment URL. Returns nil when the URL is not
     /// ours, or when it carries no usable amount / merchant.
     static func parse(url: URL) -> AutomationPayment? {
         guard isAuthorized(url: url),
-              [scheme, legacyScheme].contains(url.scheme?.lowercased() ?? ""),
+              ([scheme] + legacySchemes).contains(url.scheme?.lowercased() ?? ""),
               url.host?.lowercased() == "log-payment",
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
         var dict: [String: String] = [:]
@@ -250,12 +252,12 @@ enum AutomationService {
                                                merchant: payment.merchant, accountName: accountName)
         if existing.contains(where: { $0.fingerprint == fp }) {
             return AutomationResult(outcome: .duplicate, transaction: nil,
-                                    notificationTitle: "Already in Sisaloka",
+                                    notificationTitle: "Already in Leftledger",
                                     notificationBody: "That payment was already recorded — skipped, not imported twice.")
         }
         if existing.contains(where: { DuplicateDetector.isFuzzyDuplicate(candidateDate: payment.date, candidateAmount: payment.amount, candidateMerchant: payment.merchant, existing: $0) }) {
             return AutomationResult(outcome: .duplicate, transaction: nil,
-                                    notificationTitle: "Already in Sisaloka",
+                                    notificationTitle: "Already in Leftledger",
                                     notificationBody: "That payment looks like a recent transaction — skipped as a duplicate.")
         }
         if accounts.first(where: { $0.name == accountName }) == nil {
@@ -278,7 +280,7 @@ enum AutomationService {
         // notification itself. Details live behind Face ID in the app.
         return AutomationResult(outcome: .inserted, transaction: tx,
                                 notificationTitle: "Payment recorded",
-                                notificationBody: "Open Sisaloka to see the details.")
+                                notificationBody: "Open Leftledger to see the details.")
     }
 
     // ---------- Pending queue (app was locked when the URL arrived) ----------

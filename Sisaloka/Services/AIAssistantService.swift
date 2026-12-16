@@ -43,7 +43,7 @@ struct AIAssistantService {
         let uncat = transactions.filter { $0.category == .uncategorized }.count
         if uncat > 0 {
             out.append(Insight(title: "\(uncat) transactions need a category",
-                               body: "Correct one and Sisaloka learns it — future imports from that merchant will be categorised automatically.",
+                               body: "Correct one and Leftledger learns it — future imports from that merchant will be categorised automatically.",
                                tone: .warning))
         }
         // Largest single expense this month.
@@ -79,7 +79,7 @@ struct AIAssistantService {
             let active = subscriptions.filter(\.isActive)
             let total = active.map(\.monthlyCost).reduce(0, +)
             let list = active.map { "\($0.merchant) (\($0.amount.asCurrency())/\($0.interval))" }.joined(separator: ", ")
-            return active.isEmpty ? "No active subscriptions are tracked yet. Import transactions and Sisaloka will detect recurring charges." : "You have \(active.count) active subscriptions costing about \(total.asCurrency()) / month: \(list)."
+            return active.isEmpty ? "No active subscriptions are tracked yet. Import transactions and Leftledger will detect recurring charges." : "You have \(active.count) active subscriptions costing about \(total.asCurrency()) / month: \(list)."
         }
         if q.contains("budget") {
             if budgets.isEmpty { return "No budgets set yet. Add one on the Budgets tab and I can track it against real spending." }

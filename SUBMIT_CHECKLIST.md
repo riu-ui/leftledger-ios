@@ -1,13 +1,13 @@
-# Sisaloka — App Store Submit Checklist
+# Leftledger — App Store Submit Checklist
 
 Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, and rename are done locally. The remaining gates are build verification, physical-device testing, Apple Developer enrollment, App Store Connect record/metadata, and review preparation.
 
 ## Fixed values
 
-- Public brand: **Sisaloka**
-- Suggested App Store name: **Sisaloka: Budget & Cards** (24 characters)
+- Public brand: **Leftledger**
+- Suggested App Store name: **Leftledger: Budget & Cards** (26 characters)
 - Suggested subtitle: **Left to spend, every day** (24 characters)
-- Bundle ID: `id.riulexi.sisaloka`
+- Bundle ID: `id.riulexi.leftledger`
 - Suggested SKU: `sisaloka-ios-001`
 - Version/build: `1.0` / `1`
 - Platform: iPhone only, iOS 17+
@@ -27,8 +27,8 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 - [x] Remove placeholder iCloud entitlement/toggle
 - [x] Privacy and Support links inside Settings
 - [x] Delete ALL data wipes local models, Keychain secrets, pending automation, and automation history
-- [x] Rename PAYFLOW → Sisaloka and bundle ID → `id.riulexi.sisaloka`
-- [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `sisaloka://` and legacy `payflow://`, rotatable in Automation settings, and never persisted in the pending queue
+- [x] Rename PAYFLOW → Sisaloka (10 Dec 2026) → Leftledger (16 Dec 2026); bundle ID → `id.riulexi.leftledger`; repo still `riu-ui/sisaloka-ios` (rename pending)
+- [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `leftledger://` and legacy `sisaloka://` / `payflow://`, rotatable in Automation settings, and never persisted in the pending queue
 - [x] Replace demo bank/brand names with generic IDR demo data; demo transactions/accounts/budgets/subscriptions are marked and clear-demo removes all four types (device verification still pending)
 - [x] Make IDR the default account/transaction/demo currency and remove the unused currency picker; explicit foreign-currency automation amounts remain supported
 - [ ] Add XCTest target; Indonesian CSV/semicolon/PDF fixtures and expected results are in `Tests/`, parser now handles Indonesian headers, day-first dates, Rp/IDR, dot-thousands/comma-decimal amounts, DB/DR/CR, and semicolon CSV. Duplicate/device import verification still pending
@@ -57,9 +57,9 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 
 ## Gate 4 — App Store Connect record
 
-- [ ] Check name availability for **Sisaloka: Budget & Cards** in App Store Connect
-- [ ] Complete formal trademark clearance for Sisaloka in relevant classes/jurisdictions before relying on the name commercially
-- [ ] Create app record with bundle ID `id.riulexi.sisaloka`; bundle ID cannot change after build upload
+- [ ] Check name availability for **Leftledger: Budget & Cards** in App Store Connect
+- [ ] Complete formal trademark clearance for Leftledger in relevant classes/jurisdictions before relying on the name commercially
+- [ ] Create app record with bundle ID `id.riulexi.leftledger`; bundle ID cannot change after build upload
 - [ ] Enter SKU `sisaloka-ios-001`; SKU cannot change after app record creation
 - [ ] Set primary language, category Finance, price Free, availability territories
 - [ ] Answer age-rating questionnaire honestly; expected result is a low age rating, but do not pre-claim the result
@@ -73,24 +73,24 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 ### Draft copy
 
 **Promotional text**
-See what is left before you spend it. Sisaloka keeps your cards, budgets, bills, and daily spending pace in one private place.
+See what is left before you spend it. Leftledger keeps your cards, budgets, bills, and daily spending pace in one private place.
 
 **Description**
-Sisaloka helps you see what is left before you spend it.
+Leftledger helps you see what is left before you spend it.
 
-Import a bank or card statement you downloaded yourself, and Sisaloka organises transactions, detects duplicates, finds recurring charges, and shows your budgets, cards, subscriptions, and spending pace in one calm black-and-silver dashboard.
+Import a bank or card statement you downloaded yourself, and Leftledger organises transactions, detects duplicates, finds recurring charges, and shows your budgets, cards, subscriptions, and spending pace in one calm black-and-orange dashboard.
 
 What you can do:
 - See left-to-spend and safe-to-spend per day
 - Track cards and accounts without storing full card numbers
 - Import CSV, XLSX, and PDF statements
-- Correct a category once and teach Sisaloka for next time
+- Correct a category once and teach Leftledger for next time
 - Follow budgets, subscriptions, and upcoming bills
 - View spending calendar, category breakdowns, forecasts, and reports
 - Route Apple Pay payments through your own Shortcuts automation
 - Lock the app with Face ID or device passcode
 
-Private by design: Sisaloka has no account, no ads, no tracking, and no bank login. Your financial records stay on your iPhone. Sisaloka does not connect to banks, move money, or provide financial advice.
+Private by design: Leftledger has no account, no ads, no tracking, and no bank login. Your financial records stay on your iPhone. Leftledger does not connect to banks, move money, or provide financial advice.
 
 **Keywords draft**
 budget,expense,tracker,money,cards,subscriptions,cashflow,statement,finance,spending
@@ -116,10 +116,10 @@ budget,expense,tracker,money,cards,subscriptions,cashflow,statement,finance,spen
 
 ## Gate 7 — App Review preparation
 
-- [ ] State clearly in Review Notes: Sisaloka is a local personal-finance tracker, not a bank, payment service, trading/investing service, lender, or financial adviser
+- [ ] State clearly in Review Notes: Leftledger is a local personal-finance tracker, not a bank, payment service, trading/investing service, lender, or financial adviser
 - [ ] State no account or demo login is required
 - [ ] Explain how reviewer can load demo data or import the bundled sample statement
-- [ ] Explain Shortcuts automation: user creates it, Sisaloka never reads other apps/SMS/notifications by itself, and it only receives payment details the user routes to it
+- [ ] Explain Shortcuts automation: user creates it, Leftledger never reads other apps/SMS/notifications by itself, and it only receives payment details the user routes to it
 - [ ] Explain Face ID is handled by iOS and no biometric data is collected
 - [ ] Confirm every in-app link works, especially Privacy Policy and Support
 - [ ] Confirm no placeholder screens, unfinished bank-connect UI, External AI claims, iCloud claims, or broken purchase flows remain

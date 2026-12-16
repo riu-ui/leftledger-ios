@@ -7,7 +7,7 @@ import UIKit
 /// Scan a paper receipt and turn it into a transaction.
 ///
 /// Privacy: recognition runs on this iPhone with Apple's Vision
-/// framework. The photo is never uploaded and never saved by Sisaloka —
+/// framework. The photo is never uploaded and never saved by Leftledger —
 /// only the fields the user reviews and confirms become a transaction.
 struct ReceiptScanView: View {
     @Environment(\.modelContext) private var context
@@ -38,7 +38,7 @@ struct ReceiptScanView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Scan a receipt", systemImage: "doc.viewfinder")
                             .font(.title3.bold()).foregroundStyle(PayTheme.textPrimary)
-                        Text("Point the camera at a paper receipt, or pick a photo. Sisaloka reads it on this iPhone — the photo is never uploaded and never saved.")
+                        Text("Point the camera at a paper receipt, or pick a photo. Leftledger reads it on this iPhone — the photo is never uploaded and never saved.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                     }
                     .payCard()
@@ -100,7 +100,7 @@ struct ReceiptScanView: View {
                                     Text(account.name).tag(account.name)
                                 }
                             }
-                            Text("Correct anything the scan misread — saving teaches Sisaloka this merchant's category.")
+                            Text("Correct anything the scan misread — saving teaches Leftledger this merchant's category.")
                                 .font(.caption).foregroundStyle(PayTheme.textMuted)
                             Button { save() } label: {
                                 Label("Save transaction", systemImage: "checkmark.circle.fill")
@@ -168,7 +168,7 @@ struct ReceiptScanView: View {
                 learned: rules, kind: .expense).category
             hasResult = true
             if !parsed.foundTotal {
-                message = "Sisaloka could not find the total — please type it in."
+                message = "Leftledger could not find the total — please type it in."
             }
         }
     }
@@ -183,7 +183,7 @@ struct ReceiptScanView: View {
                                               candidateMerchant: cleanMerchant, existing: $0)
         }
         if duplicate {
-            message = "This looks like a duplicate of a transaction already in Sisaloka — not saved twice."
+            message = "This looks like a duplicate of a transaction already in Leftledger — not saved twice."
             return
         }
         let tx = PayTransaction(

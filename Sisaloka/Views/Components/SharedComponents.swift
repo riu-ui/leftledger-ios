@@ -174,7 +174,7 @@ struct SpendingCalendarView: View {
 // on Home (your cards under the balance) and in Integrations.
 // The card itself is a visual only — it shows the institution, the last
 // 4 digits from the account name when present, and this month's spend
-// from real transactions. It never shows a full card number (Sisaloka
+// from real transactions. It never shows a full card number (Leftledger
 // never stores one).
 
 struct BankCardVisual: View {

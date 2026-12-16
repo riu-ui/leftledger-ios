@@ -3,19 +3,23 @@
 Date checked: 10 December 2026
 Method: exact-name web/App Store/finance searches. This is a preliminary conflict screen, not legal trademark clearance. Final availability must be checked in App Store Connect and relevant trademark registers before enrollment/app-record creation.
 
-## Chosen by user on 10 December 2026
+## Final name — Leftledger (owner decision, 16 December 2026)
 
-Sisaloka was selected and applied to the local project, display name, target/product, URL scheme, and bundle ID `id.riulexi.sisaloka`. Legacy `payflow://` automation URLs remain accepted.
+History: PAYFLOW → Sisaloka (chosen 10 December 2026, see shortlist below) → **Leftledger** (16 December 2026). Leftledger is English and finance-related: *left* = money left, *ledger* = finance book. Listing name: `Leftledger: Budget & Cards`; subtitle: `Left to spend, every day`; bundle ID `id.riulexi.leftledger`; primary automation scheme `leftledger://log-payment`, with legacy `sisaloka://` and `payflow://` still accepted with the same token. The GitHub repository remains `riu-ui/sisaloka-ios` for now (rename pending), and the Xcode target/folder keep the internal Sisaloka name so the build workflow is untouched.
+
+Rejected in the 16 December screen because already in use / too close: SlidePay, PaySlide, CardPay, PayCard, Cardslide (Secrid), CardSwipe, SwipeCard, TrackCard (too close to CardTrack). This is a preliminary screen only — final availability must be checked in App Store Connect and trademark registers.
+
+## Earlier shortlist (10 December 2026)
 
 ## Recommendation
 
-### Sisaloka
-- Meaning: sisa (what is left) + loka (world/place).
+### Leftledger
+- Meaning (as Sisaloka): sisa (what is left) + loka (world/place). Superseded by Leftledger above.
 - Positioning: “Lihat sisa sebelum belanja.”
-- Suggested App Store name: `Sisaloka: Budget & Cards`
+- Suggested App Store name: `Leftledger: Budget & Cards`
 - Suggested subtitle: `Left to spend, every day`
-- Suggested bundle ID: `id.riulexi.sisaloka`
-- Screen result: no exact Sisaloka finance app found in the searches performed. Similar names exist, including Saloka, Sisa Saldo, and Saku, so final trademark/App Store Connect checks are still required.
+- Suggested bundle ID: `id.riulexi.leftledger`
+- Screen result: no exact Leftledger finance app found in the searches performed. Similar names exist, including Saloka, Sisa Saldo, and Saku, so final trademark/App Store Connect checks are still required.
 
 ## Alternatives
 

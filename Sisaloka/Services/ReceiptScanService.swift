@@ -6,7 +6,7 @@ import UIKit
 ///
 /// The photo is processed locally with Apple's Vision text recognition.
 /// It is never uploaded, never sent to an external AI service, and never
-/// saved to disk by Sisaloka — only the transaction fields the user
+/// saved to disk by Leftledger — only the transaction fields the user
 /// reviews and confirms are stored.
 struct ReceiptScanResult {
     var merchant: String = ""
@@ -51,7 +51,7 @@ enum ReceiptScanService {
     /// Parse merchant / date / total from recognised receipt text.
     /// Indonesian formats first: "Rp 45.000", "TOTAL 286.000",
     /// "16/12/2026", "16 Des 2026". Anything not found stays empty/zero
-    /// for the user to fill in — Sisaloka never guesses silently.
+    /// for the user to fill in — Leftledger never guesses silently.
     static func parse(_ text: String) -> ReceiptScanResult {
         var result = ReceiptScanResult()
         result.rawText = String(text.prefix(4000))

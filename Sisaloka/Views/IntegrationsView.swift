@@ -55,7 +55,7 @@ struct IntegrationsView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHeader(title: "Scan a receipt")
-                        Text("Photograph a paper receipt and Sisaloka reads the merchant, date and total on this iPhone. The photo is never uploaded and never saved — you check the result before it becomes a transaction.")
+                        Text("Photograph a paper receipt and Leftledger reads the merchant, date and total on this iPhone. The photo is never uploaded and never saved — you check the result before it becomes a transaction.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         Button { showReceiptScan = true } label: {
                             Label("Scan receipt", systemImage: "doc.viewfinder")
@@ -79,7 +79,7 @@ struct IntegrationsView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHeader(title: "Automatic notifications — Apple Pay / cards")
-                        Text("Pay with a card in Apple Pay and Sisaloka can log it and notify you. Set it up once in Shortcuts; Sisaloka only receives payments you explicitly route to it.")
+                        Text("Pay with a card in Apple Pay and Leftledger can log it and notify you. Set it up once in Shortcuts; Leftledger only receives payments you explicitly route to it.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         Button { showAutomation = true } label: {
                             Label("Set up automation", systemImage: "bolt.fill")

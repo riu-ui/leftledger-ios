@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sisaloka</string>
+	<string>Leftledger</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,11 +25,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Sisaloka uses Face ID to lock your financial records and unlock them only for you.</string>
+	<string>Leftledger uses Face ID to lock your financial records and unlock them only for you.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Sisaloka uses the camera only to scan a paper receipt you choose. The photo is read on this iPhone, never uploaded, and never saved.</string>
+	<string>Leftledger uses the camera only to scan a paper receipt you choose. The photo is read on this iPhone, never uploaded, and never saved.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sisaloka reads only the receipt photo you pick, on this iPhone. It is never uploaded and never saved.</string>
+	<string>Leftledger reads only the receipt photo you pick, on this iPhone. It is never uploaded and never saved.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -53,6 +53,7 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).automation</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>leftledger</string>
 				<string>sisaloka</string>
 				<string>payflow</string>
 			</array>
