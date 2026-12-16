@@ -2,7 +2,7 @@
 
 Private, local-first personal finance for iPhone. Single user, no account, no ads, no tracking.
 
-Name history: PAYFLOW → Sisaloka (10 Dec 2026) → **Leftledger** (16 Dec 2026, owner decision — *left* = money left, *ledger* = finance book). The GitHub repository is still `riu-ui/sisaloka-ios` for now; the Xcode target/folder keep the internal Sisaloka name so the existing build workflow keeps working. Automation URLs use `leftledger://log-payment`; legacy `sisaloka://` and `payflow://` remain accepted with the same token.
+Name history: PAYFLOW → Sisaloka (10 Dec 2026) → **Leftledger** (16 Dec 2026, owner decision — *left* = money left, *ledger* = finance book). The GitHub repository is `riu-ui/leftledger-ios` (renamed 17 Dec 2026); the Xcode target/folder keep the internal Sisaloka name so the existing build workflow keeps working. Automation URLs use `leftledger://log-payment`; legacy `sisaloka://` and `payflow://` remain accepted with the same token.
 
 **iPhone only · Swift · SwiftUI · SwiftData · Swift Charts · Apple Keychain · Face ID**
 

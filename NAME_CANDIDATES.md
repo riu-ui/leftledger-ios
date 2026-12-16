@@ -5,7 +5,7 @@ Method: exact-name web/App Store/finance searches. This is a preliminary conflic
 
 ## Final name — Leftledger (owner decision, 16 December 2026)
 
-History: PAYFLOW → Sisaloka (chosen 10 December 2026, see shortlist below) → **Leftledger** (16 December 2026). Leftledger is English and finance-related: *left* = money left, *ledger* = finance book. Listing name: `Leftledger: Budget & Cards`; subtitle: `Left to spend, every day`; bundle ID `id.riulexi.leftledger`; primary automation scheme `leftledger://log-payment`, with legacy `sisaloka://` and `payflow://` still accepted with the same token. The GitHub repository remains `riu-ui/sisaloka-ios` for now (rename pending), and the Xcode target/folder keep the internal Sisaloka name so the build workflow is untouched.
+History: PAYFLOW → Sisaloka (chosen 10 December 2026, see shortlist below) → **Leftledger** (16 December 2026). Leftledger is English and finance-related: *left* = money left, *ledger* = finance book. Listing name: `Leftledger: Budget & Cards`; subtitle: `Left to spend, every day`; bundle ID `id.riulexi.leftledger`; primary automation scheme `leftledger://log-payment`, with legacy `sisaloka://` and `payflow://` still accepted with the same token. The GitHub repository was renamed to `riu-ui/leftledger-ios` on 17 December 2026; the Xcode target/folder keep the internal Sisaloka name so the build workflow is untouched.
 
 Rejected in the 16 December screen because already in use / too close: SlidePay, PaySlide, CardPay, PayCard, Cardslide (Secrid), CardSwipe, SwipeCard, TrackCard (too close to CardTrack). This is a preliminary screen only — final availability must be checked in App Store Connect and trademark registers.
 

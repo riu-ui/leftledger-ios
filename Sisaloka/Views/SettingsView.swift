@@ -46,8 +46,8 @@ struct SettingsView: View {
                     }
                     Text("Financial records stay on this iPhone. Leftledger has no account, no ads and no tracking, and never asks for a banking password, PIN or OTP.")
                         .font(.caption).foregroundStyle(PayTheme.textSecondary)
-                    Link("Privacy Policy", destination: URL(string: "https://github.com/riu-ui/sisaloka-ios/blob/main/docs/privacy.md")!)
-                    Link("Support", destination: URL(string: "https://github.com/riu-ui/sisaloka-ios/blob/main/docs/support.md")!)
+                    Link("Privacy Policy", destination: URL(string: "https://github.com/riu-ui/leftledger-ios/blob/main/docs/privacy.md")!)
+                    Link("Support", destination: URL(string: "https://github.com/riu-ui/leftledger-ios/blob/main/docs/support.md")!)
                 }
 
                 Section("Automation — card payments") {

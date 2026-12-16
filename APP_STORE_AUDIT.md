@@ -215,7 +215,7 @@ Sudah diperbaiki di project lokal:
 Masih belum selesai:
 
 - Nama publik PAYFLOW dan bundle ID `com.payflow.app` belum diganti karena nama pengganti belum dipilih.
-- Privacy/Support URL GitHub sudah aktif: https://github.com/riu-ui/sisaloka-ios/blob/main/docs/privacy.md dan https://github.com/riu-ui/sisaloka-ios/blob/main/docs/support.md
+- Privacy/Support URL GitHub sudah aktif: https://github.com/riu-ui/leftledger-ios/blob/main/docs/privacy.md dan https://github.com/riu-ui/leftledger-ios/blob/main/docs/support.md
 - Build baru belum diverifikasi di GitHub Actions/Xcode.
 - App belum diuji di iPhone fisik/TestFlight.
 - Apple Developer Program, app record, signing, metadata, screenshot, dan review notes belum dibuat.

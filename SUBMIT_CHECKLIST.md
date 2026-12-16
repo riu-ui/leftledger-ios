@@ -8,13 +8,13 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 - Suggested App Store name: **Leftledger: Budget & Cards** (26 characters)
 - Suggested subtitle: **Left to spend, every day** (24 characters)
 - Bundle ID: `id.riulexi.leftledger`
-- Suggested SKU: `sisaloka-ios-001`
+- Suggested SKU: `leftledger-ios-001`
 - Version/build: `1.0` / `1`
 - Platform: iPhone only, iOS 17+
 - Category: Finance
 - Price for v1: Free, no in-app purchases
-- Privacy Policy: https://github.com/riu-ui/sisaloka-ios/blob/main/docs/privacy.md
-- Support: https://github.com/riu-ui/sisaloka-ios/blob/main/docs/support.md
+- Privacy Policy: https://github.com/riu-ui/leftledger-ios/blob/main/docs/privacy.md
+- Support: https://github.com/riu-ui/leftledger-ios/blob/main/docs/support.md
 - Support email: riulexi@proton.me
 
 ## Gate 1 — Code safety before public build
@@ -27,7 +27,7 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 - [x] Remove placeholder iCloud entitlement/toggle
 - [x] Privacy and Support links inside Settings
 - [x] Delete ALL data wipes local models, Keychain secrets, pending automation, and automation history
-- [x] Rename PAYFLOW → Sisaloka (10 Dec 2026) → Leftledger (16 Dec 2026); bundle ID → `id.riulexi.leftledger`; repo still `riu-ui/sisaloka-ios` (rename pending)
+- [x] Rename PAYFLOW → Sisaloka (10 Dec 2026) → Leftledger (16 Dec 2026); bundle ID → `id.riulexi.leftledger`; repo renamed to `riu-ui/leftledger-ios` (17 Dec 2026)
 - [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `leftledger://` and legacy `sisaloka://` / `payflow://`, rotatable in Automation settings, and never persisted in the pending queue
 - [x] Replace demo bank/brand names with generic IDR demo data; demo transactions/accounts/budgets/subscriptions are marked and clear-demo removes all four types (device verification still pending)
 - [x] Make IDR the default account/transaction/demo currency and remove the unused currency picker; explicit foreign-currency automation amounts remain supported
@@ -60,7 +60,7 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 - [ ] Check name availability for **Leftledger: Budget & Cards** in App Store Connect
 - [ ] Complete formal trademark clearance for Leftledger in relevant classes/jurisdictions before relying on the name commercially
 - [ ] Create app record with bundle ID `id.riulexi.leftledger`; bundle ID cannot change after build upload
-- [ ] Enter SKU `sisaloka-ios-001`; SKU cannot change after app record creation
+- [ ] Enter SKU `leftledger-ios-001`; SKU cannot change after app record creation
 - [ ] Set primary language, category Finance, price Free, availability territories
 - [ ] Answer age-rating questionnaire honestly; expected result is a low age rating, but do not pre-claim the result
 - [ ] Answer export compliance; current Info.plist declares `ITSAppUsesNonExemptEncryption = false`, verify this remains true for the release build
