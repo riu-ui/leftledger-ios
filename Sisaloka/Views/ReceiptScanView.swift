@@ -35,85 +35,15 @@ struct ReceiptScanView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Scan a receipt", systemImage: "doc.viewfinder")
-                            .font(.title3.bold()).foregroundStyle(PayTheme.textPrimary)
-                        Text("Point the camera at a paper receipt, or pick a photo. Leftledger reads it on this iPhone — the photo is never uploaded and never saved.")
-                            .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                    }
-                    .payCard()
-
-                    HStack(spacing: 12) {
-                        Button { showCamera = true } label: {
-                            Label("Scan with camera", systemImage: "camera.fill")
-                                .frame(maxWidth: .infinity).padding()
-                                .background(PayTheme.orangeGradient).foregroundStyle(.black).font(.headline)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                        .disabled(!VNDocumentCameraViewController.isSupported)
-                        PhotosPicker(selection: $photoItem, matching: .images) {
-                            Label("Choose photo", systemImage: "photo.on.rectangle")
-                                .frame(maxWidth: .infinity).padding()
-                                .background(PayTheme.surfaceElevated).foregroundStyle(PayTheme.textPrimary).font(.headline)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                    }
+                    headerCard
+                    captureButtons
                     if !VNDocumentCameraViewController.isSupported {
                         Text("Document scanning is not available on this device — choose a photo instead.")
                             .font(.caption).foregroundStyle(PayTheme.textMuted)
                     }
-
-                    if isReading {
-                        HStack(spacing: 10) {
-                            ProgressView().tint(PayTheme.orange)
-                            Text("Reading receipt on this iPhone…").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                        }
-                        .payCard()
-                    }
-
-                    if let message {
-                        Text(message).font(.subheadline).foregroundStyle(PayTheme.orange)
-                            .padding().background(PayTheme.emeraldSoft)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-
-                    if hasResult {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionHeader(title: "Check before saving")
-                            TextField("Merchant", text: $merchant)
-                                .textFieldStyle(.roundedBorder)
-                            HStack(spacing: 12) {
-                                TextField("Total (IDR)", text: $totalText)
-                                    .keyboardType(.numberPad)
-                                    .textFieldStyle(.roundedBorder)
-                                DatePicker("", selection: $date, displayedComponents: .date)
-                                    .labelsHidden()
-                            }
-                            Picker("Category", selection: $category) {
-                                ForEach(PayCategory.allCases.filter { !$0.isIncome }) { c in
-                                    Label(c.displayName, systemImage: c.systemImage).tag(c)
-                                }
-                            }
-                            Picker("Card / account", selection: $accountName) {
-                                Text("Primary").tag("Primary")
-                                ForEach(accounts) { account in
-                                    Text(account.name).tag(account.name)
-                                }
-                            }
-                            Text("Correct anything the scan misread — saving teaches Leftledger this merchant's category.")
-                                .font(.caption).foregroundStyle(PayTheme.textMuted)
-                            Button { save() } label: {
-                                Label("Save transaction", systemImage: "checkmark.circle.fill")
-                                    .frame(maxWidth: .infinity).padding()
-                                    .background(isValid ? AnyShapeStyle(PayTheme.orangeGradient) : AnyShapeStyle(PayTheme.surfaceElevated))
-                                    .foregroundStyle(isValid ? .black : PayTheme.textMuted).font(.headline)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            }
-                            .disabled(!isValid)
-                        }
-                        .payCard()
-                    }
-
+                    if isReading { readingCard }
+                    if let message { messageCard(message) }
+                    if hasResult { resultForm }
                     Label("On-device only · photo not uploaded · photo not saved", systemImage: "lock.shield")
                         .font(.caption).foregroundStyle(PayTheme.textMuted)
                 }
@@ -145,6 +75,101 @@ struct ReceiptScanView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var headerCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Scan a receipt", systemImage: "doc.viewfinder")
+                .font(.title3.bold()).foregroundStyle(PayTheme.textPrimary)
+            Text("Point the camera at a paper receipt, or pick a photo. Leftledger reads it on this iPhone — the photo is never uploaded and never saved.")
+                .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private var captureButtons: some View {
+        HStack(spacing: 12) {
+            Button { showCamera = true } label: {
+                Label("Scan with camera", systemImage: "camera.fill")
+                    .frame(maxWidth: .infinity).padding()
+                    .background(PayTheme.orangeGradient).foregroundStyle(.black).font(.headline)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .disabled(!VNDocumentCameraViewController.isSupported)
+            PhotosPicker(selection: $photoItem, matching: .images) {
+                Label("Choose photo", systemImage: "photo.on.rectangle")
+                    .frame(maxWidth: .infinity).padding()
+                    .background(PayTheme.surfaceElevated).foregroundStyle(PayTheme.textPrimary).font(.headline)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var readingCard: some View {
+        HStack(spacing: 10) {
+            ProgressView().tint(PayTheme.orange)
+            Text("Reading receipt on this iPhone…").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private func messageCard(_ message: String) -> some View {
+        Text(message).font(.subheadline).foregroundStyle(PayTheme.orange)
+            .padding().background(PayTheme.emeraldSoft)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var expenseCategories: [PayCategory] {
+        var result: [PayCategory] = []
+        for cat in PayCategory.allCases where !cat.isIncome { result.append(cat) }
+        return result
+    }
+
+    @ViewBuilder
+    private var resultForm: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "Check before saving")
+            TextField("Merchant", text: $merchant)
+                .textFieldStyle(.roundedBorder)
+            HStack(spacing: 12) {
+                TextField("Total (IDR)", text: $totalText)
+                    .keyboardType(.numberPad)
+                    .textFieldStyle(.roundedBorder)
+                DatePicker("", selection: $date, displayedComponents: .date)
+                    .labelsHidden()
+            }
+            Picker("Category", selection: $category) {
+                ForEach(expenseCategories) { c in
+                    Label(c.displayName, systemImage: c.systemImage).tag(c)
+                }
+            }
+            Picker("Card / account", selection: $accountName) {
+                Text("Primary").tag("Primary")
+                ForEach(accounts) { account in
+                    Text(account.name).tag(account.name)
+                }
+            }
+            Text("Correct anything the scan misread — saving teaches Leftledger this merchant's category.")
+                .font(.caption).foregroundStyle(PayTheme.textMuted)
+            saveButton
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private var saveButton: some View {
+        Button { save() } label: {
+            Label("Save transaction", systemImage: "checkmark.circle.fill")
+                .frame(maxWidth: .infinity).padding()
+                .background(isValid ? AnyShapeStyle(PayTheme.orangeGradient) : AnyShapeStyle(PayTheme.surfaceElevated))
+                .foregroundStyle(isValid ? .black : PayTheme.textMuted).font(.headline)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .disabled(!isValid)
     }
 
     private func read(_ image: UIImage) {

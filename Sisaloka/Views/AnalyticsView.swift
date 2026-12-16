@@ -12,103 +12,188 @@ struct AnalyticsView: View {
         Calendar.current.date(byAdding: .month, value: monthOffset, to: Date()) ?? Date()
     }
     private var monthTx: [PayTransaction] {
-        transactions.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
+        var result: [PayTransaction] = []
+        for tx in transactions {
+            if Calendar.current.isDate(tx.date, equalTo: month, toGranularity: .month) {
+                result.append(tx)
+            }
+        }
+        return result
     }
-    private var byCategory: [(PayCategory, Double)] {
-        Dictionary(grouping: monthTx.filter { $0.kind == .expense }, by: \.category)
-            .mapValues { $0.map(\.amount).reduce(0, +) }.sorted { $0.value > $1.value }.map { ($0.key, $0.value) }
+
+    private struct CategorySlice: Identifiable {
+        let category: PayCategory
+        let amount: Double
+        let colorIndex: Int
+        var id: PayCategory { category }
     }
-    private var daily: [(Date, Double)] {
-        let cal = Calendar.current
+
+    private var categorySlices: [CategorySlice] {
+        var totals: [PayCategory: Double] = [:]
+        for tx in monthTx where tx.kind == .expense {
+            totals[tx.category, default: 0] += tx.amount
+        }
+        var pairs: [(category: PayCategory, amount: Double)] = []
+        for (category, amount) in totals {
+            pairs.append((category: category, amount: amount))
+        }
+        pairs.sort { $0.amount > $1.amount }
+        var slices: [CategorySlice] = []
+        for (index, pair) in pairs.enumerated() {
+            slices.append(CategorySlice(category: pair.category, amount: pair.amount, colorIndex: index))
+        }
+        return slices
+    }
+
+    private struct DaySpend: Identifiable {
+        let day: Date
+        let amount: Double
+        var id: Date { day }
+    }
+
+    private var dailySpend: [DaySpend] {
+        let cal: Calendar = Calendar.current
         var days: [Date: Double] = [:]
-        for tx in monthTx where tx.kind == .expense { days[cal.startOfDay(for: tx.date), default: 0] += tx.amount }
-        return days.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+        for tx in monthTx where tx.kind == .expense {
+            days[cal.startOfDay(for: tx.date), default: 0] += tx.amount
+        }
+        let sortedDays: [Date] = days.keys.sorted()
+        var result: [DaySpend] = []
+        for day in sortedDays {
+            result.append(DaySpend(day: day, amount: days[day] ?? 0))
+        }
+        return result
     }
-    private var income: Double { monthTx.filter { $0.kind == .income }.map(\.amount).reduce(0, +) }
-    private var expenses: Double { monthTx.filter { $0.kind == .expense }.map(\.amount).reduce(0, +) }
+
+    private var income: Double {
+        var sum: Double = 0
+        for tx in monthTx where tx.kind == .income { sum += tx.amount }
+        return sum
+    }
+
+    private var expenses: Double {
+        var sum: Double = 0
+        for tx in monthTx where tx.kind == .expense { sum += tx.amount }
+        return sum
+    }
+
+    private func sliceColor(_ index: Int) -> Color {
+        let palette: [Color] = [PayTheme.orange, PayTheme.orangeSoft, PayTheme.taupe,
+                                PayTheme.textSecondary, PayTheme.textMuted, PayTheme.emeraldDeep]
+        return palette[index % palette.count]
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    // Month stepper
-                    HStack {
-                        Button { monthOffset -= 1 } label: { Image(systemName: "chevron.left") }
-                        Spacer()
-                        Text(month.monthYearLabel).font(.headline).foregroundStyle(PayTheme.textPrimary)
-                        Spacer()
-                        Button { monthOffset += 1 } label: { Image(systemName: "chevron.right") }
-                            .disabled(monthOffset >= 0).opacity(monthOffset >= 0 ? 0.3 : 1)
-                    }
-                    .foregroundStyle(PayTheme.emerald)
-                    .padding(.horizontal, 4)
-
-                    HStack(spacing: 12) {
-                        StatCard(label: "Income", value: income.asCurrency(), tint: PayTheme.income)
-                        StatCard(label: "Expenses", value: expenses.asCurrency(), tint: PayTheme.expense)
-                        StatCard(label: "Net", value: (income - expenses).asCurrency(), tint: (income - expenses) >= 0 ? PayTheme.emerald : PayTheme.danger)
-                    }
-
+                    monthStepper
+                    statRow
                     SpendingCalendarView(transactions: transactions, month: month)
-
-                    if byCategory.isEmpty {
+                    if categorySlices.isEmpty {
                         Text("No spending in \(month.monthYearLabel) yet. Import a statement to see analytics here.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary).payCard()
                     } else {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionHeader(title: "Spending by category")
-                            Chart(Array(byCategory.enumerated()), id: \.offset) { index, pair in
-                                SectorMark(angle: .value("Amount", pair.1), innerRadius: .ratio(0.55), angularInset: 2)
-                                    .foregroundStyle([PayTheme.orange, PayTheme.orangeSoft, PayTheme.taupe,
-                                                      PayTheme.textSecondary, PayTheme.textMuted,
-                                                      PayTheme.emeraldDeep][index % 6])
-                            }
-                            .frame(height: 220)
-                            ForEach(byCategory, id: \.0) { cat, amt in
-                                VStack(spacing: 6) {
-                                    HStack {
-                                        Image(systemName: cat.systemImage).foregroundStyle(PayTheme.emerald).frame(width: 22)
-                                        Text(cat.displayName).foregroundStyle(PayTheme.textPrimary)
-                                        Spacer()
-                                        Text(amt.asCurrency()).bold().foregroundStyle(PayTheme.textPrimary)
-                                        Text(String(format: "%.0f%%", amt / max(expenses, 1) * 100)).font(.caption).foregroundStyle(PayTheme.textSecondary).frame(width: 38, alignment: .trailing)
-                                    }
-                                    .font(.subheadline)
-                                    GeometryReader { geo in
-                                        ZStack(alignment: .leading) {
-                                            Capsule().fill(Color.white.opacity(0.07))
-                                            Capsule().fill(PayTheme.silverGradient).frame(width: geo.size.width * min(amt / max(expenses, 1), 1))
-                                        }
-                                    }
-                                    .frame(height: 7)
-                                }
-                            }
-                        }
-                        .payCard()
-
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionHeader(title: "Daily spending")
-                            Chart(daily, id: \.0) { day, amt in
-                                BarMark(x: .value("Day", day, unit: .day), y: .value("Spent", amt))
-                                    .foregroundStyle(PayTheme.emerald.gradient)
-                            }
-                            .frame(height: 140)
-                        }
-                        .payCard()
+                        categoryCard
+                        dailyCard
                     }
-
-                    Button { showReport = true } label: {
-                        Label("Monthly report — \(month.monthYearLabel)", systemImage: "doc.text")
-                            .frame(maxWidth: .infinity).padding()
-                            .background(PayTheme.surface).foregroundStyle(PayTheme.textPrimary)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
+                    reportButton
                 }
                 .padding()
             }
             .navigationTitle("Analytics")
             .payNavBar()
             .sheet(isPresented: $showReport) { ReportView(month: month) }
+        }
+    }
+
+    @ViewBuilder
+    private var monthStepper: some View {
+        HStack {
+            Button { monthOffset -= 1 } label: { Image(systemName: "chevron.left") }
+            Spacer()
+            Text(month.monthYearLabel).font(.headline).foregroundStyle(PayTheme.textPrimary)
+            Spacer()
+            Button { monthOffset += 1 } label: { Image(systemName: "chevron.right") }
+                .disabled(monthOffset >= 0).opacity(monthOffset >= 0 ? 0.3 : 1)
+        }
+        .foregroundStyle(PayTheme.emerald)
+        .padding(.horizontal, 4)
+    }
+
+    @ViewBuilder
+    private var statRow: some View {
+        let net: Double = income - expenses
+        HStack(spacing: 12) {
+            StatCard(label: "Income", value: income.asCurrency(), tint: PayTheme.income)
+            StatCard(label: "Expenses", value: expenses.asCurrency(), tint: PayTheme.expense)
+            StatCard(label: "Net", value: net.asCurrency(), tint: net >= 0 ? PayTheme.emerald : PayTheme.danger)
+        }
+    }
+
+    @ViewBuilder
+    private var categoryCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "Spending by category")
+            categoryChart
+            ForEach(categorySlices) { slice in
+                categoryRow(slice)
+            }
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private var categoryChart: some View {
+        Chart(categorySlices) { slice in
+            SectorMark(angle: .value("Amount", slice.amount), innerRadius: .ratio(0.55), angularInset: 2)
+                .foregroundStyle(sliceColor(slice.colorIndex))
+        }
+        .frame(height: 220)
+    }
+
+    @ViewBuilder
+    private func categoryRow(_ slice: CategorySlice) -> some View {
+        let share: Double = slice.amount / max(expenses, 1)
+        VStack(spacing: 6) {
+            HStack {
+                Image(systemName: slice.category.systemImage).foregroundStyle(PayTheme.emerald).frame(width: 22)
+                Text(slice.category.displayName).foregroundStyle(PayTheme.textPrimary)
+                Spacer()
+                Text(slice.amount.asCurrency()).bold().foregroundStyle(PayTheme.textPrimary)
+                Text(String(format: "%.0f%%", share * 100)).font(.caption).foregroundStyle(PayTheme.textSecondary).frame(width: 38, alignment: .trailing)
+            }
+            .font(.subheadline)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.07))
+                    Capsule().fill(PayTheme.silverGradient).frame(width: geo.size.width * min(share, 1))
+                }
+            }
+            .frame(height: 7)
+        }
+    }
+
+    @ViewBuilder
+    private var dailyCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "Daily spending")
+            Chart(dailySpend) { entry in
+                BarMark(x: .value("Day", entry.day, unit: .day), y: .value("Spent", entry.amount))
+                    .foregroundStyle(PayTheme.emerald.gradient)
+            }
+            .frame(height: 140)
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private var reportButton: some View {
+        Button { showReport = true } label: {
+            Label("Monthly report — \(month.monthYearLabel)", systemImage: "doc.text")
+                .frame(maxWidth: .infinity).padding()
+                .background(PayTheme.surface).foregroundStyle(PayTheme.textPrimary)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
         }
     }
 }

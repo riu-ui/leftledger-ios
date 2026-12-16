@@ -8,65 +8,97 @@ struct BudgetsView: View {
     @State private var showAdd = false
 
     private func spent(for category: PayCategory) -> Double {
-        transactions.filter { $0.category == category && $0.kind == .expense && Calendar.current.isDate($0.date, equalTo: Date(), toGranularity: .month) }.map(\.amount).reduce(0, +)
+        var sum: Double = 0
+        for tx in transactions {
+            let sameCategory: Bool = tx.category == category
+            let isExpense: Bool = tx.kind == .expense
+            let thisMonth: Bool = Calendar.current.isDate(tx.date, equalTo: Date(), toGranularity: .month)
+            if sameCategory && isExpense && thisMonth { sum += tx.amount }
+        }
+        return sum
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if budgets.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Image(systemName: "target").font(.title2).foregroundStyle(PayTheme.orange)
-                            Text("No budgets yet").font(.headline).foregroundStyle(PayTheme.textPrimary)
-                            Text("Add one per category — Leftledger tracks real spending against it automatically and shows what is left, no manual entry needed.")
-                                .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .payCard()
+                    if budgets.isEmpty { emptyCard }
+                    ForEach(budgets) { budget in
+                        budgetCard(budget)
                     }
-                    ForEach(budgets) { b in
-                        let s = spent(for: b.category)
-                        let pct = b.monthlyLimit > 0 ? min(s / b.monthlyLimit, 1) : 0
-                        let dayFraction = Double(Calendar.current.component(.day, from: Date())) / Double(Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30)
-                        let paceOK = pct <= dayFraction
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Image(systemName: b.category.systemImage).foregroundStyle(PayTheme.emerald)
-                                Text(b.category.displayName).bold().foregroundStyle(PayTheme.textPrimary)
-                                Spacer()
-                                Text("\(s.asCurrency()) / \(b.monthlyLimit.asCurrency())").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                            }
-                            ProgressView(value: pct)
-                                .tint(pct >= 1 ? PayTheme.danger : pct >= 0.8 ? PayTheme.warning : PayTheme.emerald)
-                            HStack {
-                                Label(pct >= 1 ? "Over budget" : paceOK ? "On pace" : "Too fast",
-                                      systemImage: pct >= 1 ? "exclamationmark.circle.fill" : paceOK ? "checkmark.circle.fill" : "gauge.with.dots.needle.50percent")
-                                    .font(.caption.bold())
-                                    .foregroundStyle(pct >= 1 || !paceOK ? PayTheme.orange : PayTheme.taupe)
-                                    .padding(.horizontal, 8).padding(.vertical, 3)
-                                    .background(Color.white.opacity(0.06)).clipShape(Capsule())
-                                Text("\(Int(pct * 100))% used · \(max(b.monthlyLimit - s, 0).asCurrency()) left")
-                                    .font(.caption).foregroundStyle(PayTheme.textSecondary)
-                                Spacer()
-                                Button(role: .destructive) { context.delete(b); try? context.save() } label: {
-                                    Label("Delete", systemImage: "trash").font(.caption)
-                                }
-                            }
-                        }
-                        .payCard()
-                    }
-                    Button { showAdd = true } label: {
-                        Label("Add budget", systemImage: "plus").frame(maxWidth: .infinity).padding()
-                            .background(PayTheme.emerald).foregroundStyle(.black).font(.headline)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
+                    addButton
                 }
                 .padding()
             }
             .navigationTitle("Budgets")
             .payNavBar()
             .sheet(isPresented: $showAdd) { AddBudgetView() }
+        }
+    }
+
+    @ViewBuilder
+    private var emptyCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: "target").font(.title2).foregroundStyle(PayTheme.orange)
+            Text("No budgets yet").font(.headline).foregroundStyle(PayTheme.textPrimary)
+            Text("Add one per category — Leftledger tracks real spending against it automatically and shows what is left, no manual entry needed.")
+                .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .payCard()
+    }
+
+    @ViewBuilder
+    private func budgetCard(_ budget: PayBudget) -> some View {
+        let spentAmount: Double = spent(for: budget.category)
+        let pct: Double = budget.monthlyLimit > 0 ? min(spentAmount / budget.monthlyLimit, 1) : 0
+        let dayFraction: Double = Double(Calendar.current.component(.day, from: Date()))
+            / Double(Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30)
+        let paceOK: Bool = pct <= dayFraction
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Image(systemName: budget.category.systemImage).foregroundStyle(PayTheme.emerald)
+                Text(budget.category.displayName).bold().foregroundStyle(PayTheme.textPrimary)
+                Spacer()
+                Text("\(spentAmount.asCurrency()) / \(budget.monthlyLimit.asCurrency())")
+                    .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+            }
+            ProgressView(value: pct)
+                .tint(pct >= 1 ? PayTheme.danger : pct >= 0.8 ? PayTheme.warning : PayTheme.emerald)
+            budgetFooter(budget, spentAmount: spentAmount, pct: pct, paceOK: paceOK)
+        }
+        .payCard()
+    }
+
+    @ViewBuilder
+    private func budgetFooter(_ budget: PayBudget, spentAmount: Double, pct: Double, paceOK: Bool) -> some View {
+        let paceLabel: String = pct >= 1 ? "Over budget" : paceOK ? "On pace" : "Too fast"
+        let paceIcon: String = pct >= 1 ? "exclamationmark.circle.fill"
+            : paceOK ? "checkmark.circle.fill" : "gauge.with.dots.needle.50percent"
+        HStack {
+            Label(paceLabel, systemImage: paceIcon)
+                .font(.caption.bold())
+                .foregroundStyle(pct >= 1 || !paceOK ? PayTheme.orange : PayTheme.taupe)
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(Color.white.opacity(0.06)).clipShape(Capsule())
+            Text("\(Int(pct * 100))% used · \(max(budget.monthlyLimit - spentAmount, 0).asCurrency()) left")
+                .font(.caption).foregroundStyle(PayTheme.textSecondary)
+            Spacer()
+            Button(role: .destructive) {
+                context.delete(budget)
+                try? context.save()
+            } label: {
+                Label("Delete", systemImage: "trash").font(.caption)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var addButton: some View {
+        Button { showAdd = true } label: {
+            Label("Add budget", systemImage: "plus").frame(maxWidth: .infinity).padding()
+                .background(PayTheme.emerald).foregroundStyle(.black).font(.headline)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
         }
     }
 }

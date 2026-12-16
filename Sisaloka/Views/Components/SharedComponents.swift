@@ -205,46 +205,7 @@ struct BankCardVisual: View {
                 cardBack
                     .scaleEffect(x: -1, y: 1)
             } else {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(account.institution.isEmpty ? account.name : account.institution)
-                            .font(.headline.bold()).foregroundStyle(PayTheme.cardTextPrimary).lineLimit(1)
-                        Text(typeLabel)
-                            .font(.caption.bold()).foregroundStyle(PayTheme.cardTextSecondary)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Color.white.opacity(0.10)).clipShape(Capsule())
-                    }
-                    Spacer()
-                    Image(systemName: "wave.3.right").font(.title3.bold()).foregroundStyle(PayTheme.cardTextSecondary)
-                }
-                HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(PayTheme.silverGradient)
-                        .frame(width: 46, height: 34)
-                        .overlay {
-                            VStack(spacing: 0) {
-                                Rectangle().fill(Color.black.opacity(0.35)).frame(height: 1)
-                                Rectangle().fill(Color.black.opacity(0.35)).frame(width: 1, height: 34)
-                            }
-                        }
-                    Text("••••  ••••  ••••  \(last4)")
-                        .font(.title3.bold().monospaced()).foregroundStyle(PayTheme.cardTextPrimary)
-                }
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(account.type == "credit" && account.creditLimit > 0 ? "Limit left" : "Balance").font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
-                        Text((account.type == "credit" && account.creditLimit > 0 ? max(account.creditLimit - spentThisMonth, 0) : account.balance).asCurrency(account.currencyCode))
-                            .font(.headline.bold()).foregroundStyle(PayTheme.cardTextPrimary).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Spent this month").font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
-                        Text(spentThisMonth.asCurrency(account.currencyCode))
-                            .font(.subheadline.bold()).foregroundStyle(PayTheme.cardTextPrimary)
-                    }
-                }
-            }
+                cardFront
             }
         }
         .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
@@ -259,6 +220,74 @@ struct BankCardVisual: View {
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
         .onTapGesture { withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { flipped.toggle() } }
         .accessibilityHint("Tap to flip the card")
+    }
+
+    @ViewBuilder
+    private var cardFront: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            cardFrontHeader
+            cardFrontChipRow
+            cardFrontAmounts
+        }
+    }
+
+    @ViewBuilder
+    private var cardFrontHeader: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(account.institution.isEmpty ? account.name : account.institution)
+                    .font(.headline.bold()).foregroundStyle(PayTheme.cardTextPrimary).lineLimit(1)
+                Text(typeLabel)
+                    .font(.caption.bold()).foregroundStyle(PayTheme.cardTextSecondary)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Color.white.opacity(0.10)).clipShape(Capsule())
+            }
+            Spacer()
+            Image(systemName: "wave.3.right").font(.title3.bold()).foregroundStyle(PayTheme.cardTextSecondary)
+        }
+    }
+
+    @ViewBuilder
+    private var cardFrontChipRow: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 7)
+                .fill(PayTheme.silverGradient)
+                .frame(width: 46, height: 34)
+                .overlay {
+                    VStack(spacing: 0) {
+                        Rectangle().fill(Color.black.opacity(0.35)).frame(height: 1)
+                        Rectangle().fill(Color.black.opacity(0.35)).frame(width: 1, height: 34)
+                    }
+                }
+            Text("••••  ••••  ••••  \(last4)")
+                .font(.title3.bold().monospaced()).foregroundStyle(PayTheme.cardTextPrimary)
+        }
+    }
+
+    private var isCreditWithLimit: Bool {
+        account.type == "credit" && account.creditLimit > 0
+    }
+
+    @ViewBuilder
+    private var cardFrontAmounts: some View {
+        let mainAmount: Double = isCreditWithLimit
+            ? max(account.creditLimit - spentThisMonth, 0)
+            : account.balance
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isCreditWithLimit ? "Limit left" : "Balance")
+                    .font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
+                Text(mainAmount.asCurrency(account.currencyCode))
+                    .font(.headline.bold()).foregroundStyle(PayTheme.cardTextPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("Spent this month").font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
+                Text(spentThisMonth.asCurrency(account.currencyCode))
+                    .font(.subheadline.bold()).foregroundStyle(PayTheme.cardTextPrimary)
+            }
+        }
     }
 
     private var cardBack: some View {

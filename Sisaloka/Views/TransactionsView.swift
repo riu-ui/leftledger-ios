@@ -12,17 +12,42 @@ struct TransactionsView: View {
     @State private var editingTx: PayTransaction? = nil
     @State private var showReceiptScan = false
 
-    private var filtered: [PayTransaction] {
-        transactions.filter { tx in
-            (filter == nil || tx.category == filter) &&
-            (search.isEmpty || tx.merchant.localizedCaseInsensitiveContains(search) || tx.rawDescription.localizedCaseInsensitiveContains(search))
+    private struct DayGroup: Identifiable {
+        let day: Date
+        let items: [PayTransaction]
+        var id: Date { day }
+        var total: Double {
+            var sum: Double = 0
+            for item in items { sum += item.signedAmount }
+            return sum
         }
     }
 
-    private var groupedByDay: [(day: Date, items: [PayTransaction])] {
-        let cal = Calendar.current
-        let groups = Dictionary(grouping: filtered) { cal.startOfDay(for: $0.date) }
-        return groups.keys.sorted(by: >).map { (day: $0, items: groups[$0] ?? []) }
+    private var filtered: [PayTransaction] {
+        var result: [PayTransaction] = []
+        for tx in transactions {
+            let matchesFilter: Bool = (filter == nil) || (tx.category == filter)
+            let matchesSearch: Bool = search.isEmpty
+                || tx.merchant.localizedCaseInsensitiveContains(search)
+                || tx.rawDescription.localizedCaseInsensitiveContains(search)
+            if matchesFilter && matchesSearch { result.append(tx) }
+        }
+        return result
+    }
+
+    private var groupedByDay: [DayGroup] {
+        let cal: Calendar = Calendar.current
+        var buckets: [Date: [PayTransaction]] = [:]
+        for tx in filtered {
+            let day: Date = cal.startOfDay(for: tx.date)
+            buckets[day, default: []].append(tx)
+        }
+        let days: [Date] = buckets.keys.sorted(by: >)
+        var groups: [DayGroup] = []
+        for day in days {
+            groups.append(DayGroup(day: day, items: buckets[day] ?? []))
+        }
+        return groups
     }
 
     private func dayLabel(_ day: Date) -> String {
@@ -33,82 +58,142 @@ struct TransactionsView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // Category filter chips
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        filterChip(nil, label: "All")
-                        ForEach(PayCategory.allCases) { cat in filterChip(cat, label: cat.displayName) }
-                    }
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                }
-                if filtered.isEmpty {
-                    VStack(spacing: 12) {
-                        Spacer()
-                        Image(systemName: "doc.viewfinder").font(.largeTitle).foregroundStyle(PayTheme.orange)
-                        Text(transactions.isEmpty ? "No transactions yet" : "Nothing matches")
-                            .font(.headline).foregroundStyle(PayTheme.textPrimary)
-                        Text(transactions.isEmpty
-                             ? "Scan a receipt or import a statement — Leftledger categorises it for you."
-                             : "Try a different search or category filter.")
-                            .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                            .multilineTextAlignment(.center)
-                        if transactions.isEmpty {
-                            HStack(spacing: 10) {
-                                Button("Scan receipt") { showReceiptScan = true }
-                                    .buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
-                                Button("Import statement") { showImporter = true }
-                                    .buttonStyle(.bordered).tint(PayTheme.orange)
-                            }
-                        }
-                        Spacer()
-                    }
-                    .padding(24)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                List {
-                    ForEach(Array(groupedByDay.enumerated()), id: \.offset) { _, group in
-                        Section {
-                            ForEach(group.items) { tx in
-                                TransactionRowView(tx: tx)
-                                    .listRowBackground(PayTheme.surface)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture { editingTx = tx }
-                                    .swipeActions {
-                                        Button(role: .destructive) { context.delete(tx); try? context.save() } label: { Label("Delete", systemImage: "trash") }
-                                    }
-                            }
-                        } header: {
-                            HStack {
-                                Text(dayLabel(group.day))
-                                Spacer()
-                                Text(group.items.reduce(0) { $0 + $1.signedAmount }.asCurrency())
-                                    .font(.caption.bold()).foregroundStyle(PayTheme.taupe)
-                            }
-                            .foregroundStyle(PayTheme.textMuted)
-                        }
-                    }
-                }
-                }
-                .listStyle(.plain)
-                .searchable(text: $search, prompt: "Search merchant or description")
+            content
+                .navigationTitle("Transactions")
+                .payNavBar()
+                .toolbar { toolbarContent }
+                .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
+                .sheet(isPresented: $showImporter) { ImportSheetView() }
+                .sheet(item: $editingTx) { tx in TransactionDetailView(tx: tx) }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        VStack(spacing: 0) {
+            filterChips
+            if filtered.isEmpty {
+                emptyState
+            } else {
+                transactionList
             }
-            .navigationTitle("Transactions")
-            .payNavBar()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showReceiptScan = true } label: { Image(systemName: "doc.viewfinder") }
-                        .accessibilityLabel("Scan receipt")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showImporter = true } label: { Image(systemName: "tray.and.arrow.down") }
-                        .accessibilityLabel("Import statement")
+        }
+        .searchable(text: $search, prompt: "Search merchant or description")
+    }
+
+    @ViewBuilder
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                filterChip(nil, label: "All")
+                ForEach(PayCategory.allCases) { cat in
+                    filterChip(cat, label: cat.displayName)
                 }
             }
-            .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
-            .sheet(isPresented: $showImporter) { ImportSheetView() }
-            .sheet(item: $editingTx) { tx in TransactionDetailView(tx: tx) }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        let hasNone: Bool = transactions.isEmpty
+        VStack(spacing: 12) {
+            Spacer()
+            Image(systemName: "doc.viewfinder")
+                .font(.largeTitle)
+                .foregroundStyle(PayTheme.orange)
+            Text(hasNone ? "No transactions yet" : "Nothing matches")
+                .font(.headline)
+                .foregroundStyle(PayTheme.textPrimary)
+            Text(hasNone
+                 ? "Scan a receipt or import a statement — Leftledger categorises it for you."
+                 : "Try a different search or category filter.")
+                .font(.subheadline)
+                .foregroundStyle(PayTheme.textSecondary)
+                .multilineTextAlignment(.center)
+            if hasNone { emptyStateActions }
+            Spacer()
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder
+    private var emptyStateActions: some View {
+        HStack(spacing: 10) {
+            Button("Scan receipt") { showReceiptScan = true }
+                .buttonStyle(.borderedProminent)
+                .tint(PayTheme.emerald)
+                .foregroundStyle(.black)
+            Button("Import statement") { showImporter = true }
+                .buttonStyle(.bordered)
+                .tint(PayTheme.orange)
+        }
+    }
+
+    @ViewBuilder
+    private var transactionList: some View {
+        List {
+            ForEach(groupedByDay) { group in
+                daySection(group)
+            }
+        }
+        .listStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func daySection(_ group: DayGroup) -> some View {
+        Section {
+            ForEach(group.items) { tx in
+                transactionRow(tx)
+            }
+        } header: {
+            dayHeader(group)
+        }
+    }
+
+    @ViewBuilder
+    private func dayHeader(_ group: DayGroup) -> some View {
+        HStack {
+            Text(dayLabel(group.day))
+            Spacer()
+            Text(group.total.asCurrency())
+                .font(.caption.bold())
+                .foregroundStyle(PayTheme.taupe)
+        }
+        .foregroundStyle(PayTheme.textMuted)
+    }
+
+    @ViewBuilder
+    private func transactionRow(_ tx: PayTransaction) -> some View {
+        TransactionRowView(tx: tx)
+            .listRowBackground(PayTheme.surface)
+            .contentShape(Rectangle())
+            .onTapGesture { editingTx = tx }
+            .swipeActions {
+                Button(role: .destructive) {
+                    context.delete(tx)
+                    try? context.save()
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+            }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showReceiptScan = true } label: {
+                Image(systemName: "doc.viewfinder")
+            }
+            .accessibilityLabel("Scan receipt")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showImporter = true } label: {
+                Image(systemName: "tray.and.arrow.down")
+            }
+            .accessibilityLabel("Import statement")
         }
     }
 
