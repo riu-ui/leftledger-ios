@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
+/// Body is split into small sub-views: the single-expression version
+/// hit a compiler type-check timeout (run #22, TransactionsView.swift:34).
 struct TransactionsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \PayTransaction.date, order: .reverse) private var transactions: [PayTransaction]
