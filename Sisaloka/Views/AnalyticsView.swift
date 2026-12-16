@@ -57,14 +57,12 @@ struct AnalyticsView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: "Spending by category")
-                            Chart(byCategory, id: \.0) { cat, amt in
-                                SectorMark(angle: .value("Amount", amt), innerRadius: .ratio(0.55), angularInset: 2)
-                                    .foregroundStyle(by: .value("Category", cat.displayName))
+                            Chart(Array(byCategory.enumerated()), id: \.offset) { index, pair in
+                                SectorMark(angle: .value("Amount", pair.1), innerRadius: .ratio(0.55), angularInset: 2)
+                                    .foregroundStyle([PayTheme.orange, PayTheme.orangeSoft, PayTheme.taupe,
+                                                      PayTheme.textSecondary, PayTheme.textMuted,
+                                                      PayTheme.emeraldDeep][index % 6])
                             }
-                            .chartForegroundStyleScale(domain: .automatic, range: [PayTheme.orange, PayTheme.orangeSoft, PayTheme.taupe,
-                                                               Color(red: 0.655, green: 0.620, blue: 0.573),
-                                                               Color(red: 0.431, green: 0.404, blue: 0.369),
-                                                               Color(red: 0.851, green: 0.325, blue: 0.110)])
                             .frame(height: 220)
                             ForEach(byCategory, id: \.0) { cat, amt in
                                 VStack(spacing: 6) {

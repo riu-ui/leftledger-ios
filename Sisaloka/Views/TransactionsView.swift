@@ -68,7 +68,7 @@ struct TransactionsView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                 List {
-                    ForEach(groupedByDay, id: \.day) { group in
+                    ForEach(Array(groupedByDay.enumerated()), id: \.offset) { _, group in
                         Section {
                             ForEach(group.items) { tx in
                                 TransactionRowView(tx: tx)

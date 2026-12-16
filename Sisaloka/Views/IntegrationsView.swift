@@ -152,7 +152,7 @@ struct CardFormView: View {
                         .font(.title3.bold()).foregroundStyle(PayTheme.textPrimary)
                     Text("Step 1 of 2 — pick a type. Only the last 4 digits are ever saved; never a full card number, PIN, or CVV.")
                         .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                    ForEach(typeOptions, id: \.value) { option in
+                    ForEach(Array(typeOptions.enumerated()), id: \.offset) { _, option in
                         Button {
                             type = option.value
                             withAnimation { step = 2 }
@@ -218,16 +218,16 @@ struct CardFormView: View {
             .navigationTitle(account == nil ? "Add card" : "Edit card")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if account == nil && step == 2 {
-                        Button("Back") { withAnimation { step = 1 } }
-                    } else {
-                        Button("Cancel") { dismiss() }
+                    Button(account == nil && step == 2 ? "Back" : "Cancel") {
+                        if account == nil && step == 2 {
+                            withAnimation { step = 1 }
+                        } else {
+                            dismiss()
+                        }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if account != nil || step == 2 {
-                        Button("Save") { save() }.disabled(!isValid)
-                    }
+                    Button("Save") { save() }.disabled(!isValid)
                 }
             }
             .onAppear(perform: load)
