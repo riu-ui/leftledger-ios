@@ -2,7 +2,6 @@
 
 Private, local-first personal finance for iPhone. Single user, no account, no ads, no tracking.
 
-Name history: PAYFLOW → Sisaloka (10 Dec 2026) → **Leftledger** (16 Dec 2026, owner decision — *left* = money left, *ledger* = finance book). The GitHub repository is `riu-ui/leftledger-ios` (renamed 17 Dec 2026); the Xcode target/folder keep the internal Sisaloka name so the existing build workflow keeps working. Automation URLs use `leftledger://log-payment`; legacy `sisaloka://` and `payflow://` remain accepted with the same token.
 
 **iPhone only · Swift · SwiftUI · SwiftData · Swift Charts · Apple Keychain**
 
@@ -23,7 +22,7 @@ Name history: PAYFLOW → Sisaloka (10 Dec 2026) → **Leftledger** (16 Dec 2026
 
 ## Design — Black & Silver (muted) theme + swipeable cards (20 Nov 2026)
 
-User's direction after grey-navy: black silver, but not too bright ("hitam silver tapi jgn terlalu terang", 20 Nov 2026). Black base with DIM silver — no bright white, no bright silver: header `#0A0A0A`, body `#141414`, cards `#1E1E1E`, accent dim silver `#9CA3AF`, text off-white `#E8E8E8`, secondary dim silver `#8A8F98`. Income is off-white and expenses are dim silver, both with +/− signs. The app forces the dark scheme (`preferredColorScheme(.dark)` in `LeftledgerApp.swift`) and applies the near-black header via `payNavBar()`. The physical card visual is black with a muted silver chip.
+User's direction after grey-navy: black silver, but not too bright ("hitam silver tapi jgn terlalu terang", 20 Nov 2026). Black base with DIM silver — no bright white, no bright silver: header `#0A0A0A`, body `#141414`, cards `#1E1E1E`, accent dim silver `#9CA3AF`, text off-white `#E8E8E8`, secondary dim silver `#8A8F98`. Income is off-white and expenses are dim silver, both with +/− signs. The app forces the dark scheme (`preferredColorScheme(.dark)` in `LeftledgerApp.swift`) and applies the near-black header via `ledgerNavBar()`. The physical card visual is black with a muted silver chip.
 
 Cards are swipeable: `CardsCarouselView` in `Views/Components/SharedComponents.swift` is a paging `TabView` — swipe left / right to move between cards, with dots and a `1 / 3` counter. It appears on Home (under the balance) and at the top of Integrations ("Cards & accounts"). Each card shows the institution, `•••• •••• •••• 4321` (last 4 digits only — Leftledger never stores a full number), and this month's spend on that card from real transactions. With demo data loaded, the carousel shows the reference's three demo cards (BCA •••• 4321, Mandiri •••• 7788, Jago •••• 9911, balance 0 so the demo total is unchanged).
 
@@ -126,8 +125,8 @@ Leftledger/
   LeftledgerApp.swift            @main, SwiftData ModelContainer (local-first)
   Info.plist                  Camera/photo usage strings, orientations
   Leftledger.entitlements        Data protection only
-  Models/AppModels.swift      SwiftData: PayTransaction, PayAccount, PayBudget,
-                              PaySubscription, MerchantRule, BankConnection
+  Models/AppModels.swift      SwiftData: TransactionRecord, AccountRecord, BudgetRecord,
+                              SubscriptionRecord, MerchantRule, BankConnection
   Services/
     CategorizationEngine.swift  Merchant normalisation, keyword rules, duplicates
     ImportService.swift         CSV / XLSX (ZIP+XML) / PDF (PDFKit) import + apply

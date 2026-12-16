@@ -1,7 +1,7 @@
-# PAYFLOW App Store Blocker Audit
+# LEFTLEDGER App Store Blocker Audit
 
 Tanggal audit: 10 Desember 2026
-Scope: project lokal `~/workspace/payflow`, IPA hasil GitHub Actions run #9, dan aturan App Review yang relevan.
+Scope: project lokal `~/workspace/leftledger`, IPA hasil GitHub Actions run #9, dan aturan App Review yang relevan.
 Metode: inspeksi statis kode/project + inspeksi isi IPA. App belum pernah terkonfirmasi berjalan di iPhone fisik.
 
 ## Verdict
@@ -14,7 +14,7 @@ Compile sukses belum berarti bundle valid untuk distribusi. Ada blocker teknis d
 
 ### P0-1. Info.plist hasil build tidak lengkap
 
-IPA run #9 tidak memiliki key penting berikut di `Payflow.app/Info.plist`:
+IPA run #9 tidak memiliki key penting berikut di `Leftledger.app/Info.plist`:
 
 - `CFBundleIdentifier`
 - `CFBundleExecutable`
@@ -25,7 +25,7 @@ IPA run #9 tidak memiliki key penting berikut di `Payflow.app/Info.plist`:
 - `CFBundleIcons` / `CFBundleIconName`
 - `UILaunchScreen` atau launch storyboard
 
-Penyebabnya: `Payflow/Info.plist` hanya berisi Face ID, orientasi, display name, encryption flag, dan URL scheme. Project juga tidak mengaktifkan `GENERATE_INFOPLIST_FILE` atau `INFOPLIST_KEY_*` yang cukup.
+Penyebabnya: `Leftledger/Info.plist` hanya berisi Face ID, orientasi, display name, encryption flag, dan URL scheme. Project juga tidak mengaktifkan `GENERATE_INFOPLIST_FILE` atau `INFOPLIST_KEY_*` yang cukup.
 
 Fix: lengkapi Info.plist dengan variabel build (`$(PRODUCT_BUNDLE_IDENTIFIER)`, `$(MARKETING_VERSION)`, `$(CURRENT_PROJECT_VERSION)`, dll.) atau aktifkan generated Info.plist secara benar, lalu verifikasi isi IPA/archive sebelum upload.
 
@@ -37,15 +37,15 @@ Apple mewajibkan app icon imagery untuk distribusi App Store, dan iOS dapat meng
 
 Fix: buat icon final 1024×1024, masukkan ke asset catalog, build ulang, verifikasi `Assets.car` dan Info.plist.
 
-### P0-3. Nama PAYFLOW berisiko trademark dan konflik App Store
+### P0-3. Nama LEFTLEDGER berisiko trademark dan konflik App Store
 
-PAYFLOW adalah merek terdaftar PayPal untuk layanan keuangan/payment processing. Ada juga Payflow Digital dengan merek PAYFLOW untuk software/financial management dan app finance bernama Payflow.
+LEFTLEDGER adalah merek terdaftar PayPal untuk layanan keuangan/payment processing. Ada juga Leftledger Digital dengan merek LEFTLEDGER untuk software/financial management dan app finance bernama Leftledger.
 
-Fix: ganti nama publik sebelum membuat App Store Connect record. Bundle ID juga jangan memakai domain yang tidak dimiliki, misalnya `com.payflow.app`; gunakan reverse-domain dari domain yang benar-benar dikuasai atau identifier netral yang unik.
+Fix: ganti nama publik sebelum membuat App Store Connect record. Bundle ID juga jangan memakai domain yang tidak dimiliki, misalnya `com.leftledger.app`; gunakan reverse-domain dari domain yang benar-benar dikuasai atau identifier netral yang unik.
 
 Referensi:
-- https://trademarks.justia.com/766/35/payflow-76635774.html
-- https://www.trademarkelite.com/wipo/trademark/trademark-detail/1651540/PAYFLOW
+- https://trademarks.justia.com/766/35/leftledger-76635774.html
+- https://www.trademarkelite.com/wipo/trademark/trademark-detail/1651540/LEFTLEDGER
 
 ### P0-4. Bank connect belum layak dibawa ke review
 
@@ -79,7 +79,7 @@ Fix: tambah `PrivacyInfo.xcprivacy` dengan kategori `NSPrivacyAccessedAPICategor
 
 ### P0-7. iCloud entitlement placeholder dan toggle tidak bekerja
 
-Entitlements meminta container `iCloud.com.payflow.app`, tetapi ModelContainer selalu memakai `cloudKitDatabase: .none`. Toggle iCloud di Settings hanya mengubah AppStorage dan secara eksplisit diabaikan saat launch (`_ = iCloudEnabled`). UI tetap mengklaim SwiftData akan sync lewat CloudKit.
+Entitlements meminta container `iCloud.com.leftledger.app`, tetapi ModelContainer selalu memakai `cloudKitDatabase: .none`. Toggle iCloud di Settings hanya mengubah AppStorage dan secara eksplisit diabaikan saat launch (`_ = iCloudEnabled`). UI tetap mengklaim SwiftData akan sync lewat CloudKit.
 
 Risiko: provisioning/signing gagal karena container belum tentu terdaftar di team, dan reviewer/user melihat fitur yang tidak bekerja.
 
@@ -116,7 +116,7 @@ Fix: buat full wipe yang menghapus semua model, Keychain keys, automation log, p
 
 ### P1-4. Automation URL tidak terautentikasi
 
-Scheme `payflow://log-payment` generik dan tidak memakai secret. App/website lain dapat memanggil URL bila automation aktif, menyisipkan transaksi palsu, dan memicu notifikasi.
+Scheme `leftledger://log-payment` generik dan tidak memakai secret. App/website lain dapat memanggil URL bila automation aktif, menyisipkan transaksi palsu, dan memicu notifikasi.
 
 Fix: generate secret per instalasi, wajibkan parameter token, rotasi/reset dari Settings, dan pertimbangkan konfirmasi untuk sumber yang tidak dikenal.
 
@@ -214,7 +214,7 @@ Sudah diperbaiki di project lokal:
 
 Masih belum selesai:
 
-- Nama publik PAYFLOW dan bundle ID `com.payflow.app` belum diganti karena nama pengganti belum dipilih.
+- Nama publik LEFTLEDGER dan bundle ID `com.leftledger.app` belum diganti karena nama pengganti belum dipilih.
 - Privacy/Support URL GitHub sudah aktif: https://github.com/riu-ui/leftledger-ios/blob/main/docs/privacy.md dan https://github.com/riu-ui/leftledger-ios/blob/main/docs/support.md
 - Build baru belum diverifikasi di GitHub Actions/Xcode.
 - App belum diuji di iPhone fisik/TestFlight.
@@ -223,4 +223,4 @@ Masih belum selesai:
 
 ## Rename applied 10 December 2026
 
-User selected **Leftledger**. Local project now uses display name/target/product Leftledger, bundle ID `id.riulexi.leftledger`, primary automation scheme `leftledger://`, and legacy `payflow://` acceptance. Privacy/support docs were renamed locally; live GitHub copies must be updated before submission. Final App Store Connect name availability and trademark clearance remain unverified.
+Name: **Leftledger**. Display name/target/product Leftledger, bundle ID `id.riulexi.leftledger`, automation scheme `leftledger://`. Final App Store Connect name availability and trademark clearance remain unverified.

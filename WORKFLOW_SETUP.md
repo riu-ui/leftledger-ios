@@ -1,6 +1,6 @@
 # Leftledger workflow setup
 
-Prepared 10 December 2026. These workflows are ready locally but are **not yet live in GitHub**. The Muse GitHub App cannot write `.github/workflows/*`, so the repository owner must paste/update them in the GitHub web editor. The renamed Leftledger code and PNG icons must also be pushed before either workflow can succeed; the current remote repository still contains the old Payflow structure.
+Prepared 10 December 2026. These workflows are ready locally but are **not yet live in GitHub**. The Muse GitHub App cannot write `.github/workflows/*`, so the repository owner must paste/update them in the GitHub web editor. The Leftledger code and PNG icons must be pushed before either workflow can succeed.
 
 Repository: https://github.com/riu-ui/leftledger-ios
 
@@ -8,7 +8,7 @@ Repository: https://github.com/riu-ui/leftledger-ios
 
 File: `.github/workflows/ios-build.yml`
 
-Purpose: compile Leftledger on `macos-15-intel`, inspect the built bundle, package `Sisaloka.ipa` (internal product name retained), and upload artifact `sisaloka-ios-unsigned-ipa` for Sideloadly/device testing.
+Purpose: compile Leftledger on `macos-15-intel`, inspect the built bundle, package `Leftledger.ipa` (internal product name retained), and upload artifact `leftledger-ios-unsigned-ipa` for Sideloadly/device testing.
 
 It runs manually or when `Leftledger/**` / `Leftledger.xcodeproj/**` changes on `main`.
 
@@ -46,7 +46,7 @@ Build number: workflow input if supplied, otherwise GitHub run number. Marketing
 
 ## Paste order in GitHub web editor
 
-1. Push/upload renamed Leftledger code and PNG icons first.
+1. Push/upload Leftledger code and PNG icons first.
 2. Open https://github.com/riu-ui/leftledger-ios/tree/main/.github/workflows
 3. Update `ios-build.yml` with the prepared unsigned workflow.
 4. Create `testflight.yml` with the prepared TestFlight workflow.

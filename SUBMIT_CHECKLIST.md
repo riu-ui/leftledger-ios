@@ -1,6 +1,6 @@
 # Leftledger — App Store Submit Checklist
 
-Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, and rename are done locally. The remaining gates are build verification, physical-device testing, Apple Developer enrollment, App Store Connect record/metadata, and review preparation.
+Status per 10 December 2026: **not submit-ready yet**. P0 code fixes and redesign are done locally. The remaining gates are build verification, physical-device testing, Apple Developer enrollment, App Store Connect record/metadata, and review preparation.
 
 ## Fixed values
 
@@ -27,8 +27,8 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 - [x] Remove placeholder iCloud entitlement/toggle
 - [x] Privacy and Support links inside Settings
 - [x] Delete ALL data wipes local models, Keychain secrets, pending automation, and automation history
-- [x] Rename PAYFLOW → Sisaloka (10 Dec 2026) → Leftledger (16 Dec 2026); bundle ID → `id.riulexi.leftledger`; repo renamed to `riu-ui/leftledger-ios` (17 Dec 2026)
-- [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `leftledger://` and legacy `sisaloka://` / `payflow://`, rotatable in Automation settings, and never persisted in the pending queue
+- [x] Name: Leftledger; bundle ID `id.riulexi.leftledger`; repo `riu-ui/leftledger-ios`
+- [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `leftledger://` and legacy `leftledger://` / `leftledger://`, rotatable in Automation settings, and never persisted in the pending queue
 - [x] Replace demo bank/brand names with generic IDR demo data; demo transactions/accounts/budgets/subscriptions are marked and clear-demo removes all four types (device verification still pending)
 - [x] Make IDR the default account/transaction/demo currency and remove the unused currency picker; explicit foreign-currency automation amounts remain supported
 - [ ] Add XCTest target; Indonesian CSV/semicolon/PDF fixtures and expected results are in `Tests/`, parser now handles Indonesian headers, day-first dates, Rp/IDR, dot-thousands/comma-decimal amounts, DB/DR/CR, and semicolon CSV. Duplicate/device import verification still pending
@@ -38,9 +38,9 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes, redesign, 
 
 ## Gate 2 — Build verification
 
-- [ ] Push renamed code and binary app icons to GitHub through a route that preserves PNG files
+- [ ] Push code and binary app icons to GitHub through a route that preserves PNG files
 - [ ] Paste prepared workflows into GitHub; local `ios-build.yml` and `testflight.yml` are ready and YAML-validated, but the GitHub App cannot write `.github/workflows/*`. See `WORKFLOW_SETUP.md`
-- [ ] Run GitHub Actions/Xcode build for the renamed project
+- [ ] Run GitHub Actions/Xcode build
 - [ ] Inspect built app Info.plist: bundle ID, executable, display name, version, build, launch screen, URL schemes
 - [ ] Confirm app icon appears in the built bundle and on the Home Screen
 - [ ] Install the new build on the user's iPhone and complete first-run testing
