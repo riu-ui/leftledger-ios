@@ -1,55 +1,73 @@
 import SwiftUI
 
-// Sisaloka design system — BLACK & SILVER theme, muted (user 20 Nov 2026,
-// "hitam silver tapi jgn terlalu terang"). Black base with DIM silver —
-// no bright white, no bright silver: accent #9CA3AF, text off-white
-// #E8E8E8. Header #0A0A0A, body #141414, cards #1E1E1E.
-// Income is off-white, expenses are dim silver, both with +/− signs.
-// The physical card visual is black with a muted silver chip.
+// Sisaloka design system — HITAM ORANYE theme (owner-approved 16 Dec 2026
+// from his reference image): near-black #17181A surfaces, vivid orange
+// #FF6A2B accent, warm taupe #B8A894 support, off-white #F2EFE9 text.
+// Income is off-white, expenses are warm gray, both with +/− signs.
+// The physical card visual is matte black with an orange chip.
 // Variable names are kept (emerald = primary accent) so every existing
 // view picks up the new look without edits; only the values changed.
-// First GitHub Actions build triggered 20 Nov 2026.
 
 enum PayTheme {
-    static let background = Color(red: 0.08, green: 0.08, blue: 0.08) // #141414 black body
-    static let surface = Color(red: 0.12, green: 0.12, blue: 0.12) // #1E1E1E dark-grey cards
-    static let surfaceElevated = Color(red: 0.16, green: 0.16, blue: 0.16) // #2A2A2A
-    static let headerDark = Color(red: 0.04, green: 0.04, blue: 0.04) // #0A0A0A near-black header
+    // Hitam Oranye palette (owner-approved 16 Dec 2026, from his reference
+    // image): near-black surfaces, vivid orange accent, warm taupe support.
+    // Variable names are kept (emerald = primary accent) so every existing
+    // view picks up the new look without edits; only the values changed.
+    static let background = Color(red: 0.090, green: 0.094, blue: 0.102) // #17181A
+    static let surface = Color(red: 0.118, green: 0.122, blue: 0.133) // #1E1F22
+    static let surfaceElevated = Color(red: 0.149, green: 0.153, blue: 0.169) // #26272B
+    static let headerDark = Color(red: 0.090, green: 0.094, blue: 0.102) // #17181A
     static let headerGradient = LinearGradient(
-        colors: [Color(red: 0.04, green: 0.04, blue: 0.04), Color(red: 0.08, green: 0.08, blue: 0.08)],
+        colors: [Color(red: 0.090, green: 0.094, blue: 0.102), Color(red: 0.118, green: 0.122, blue: 0.133)],
         startPoint: .top, endPoint: .bottom)
-    static let border = Color.white.opacity(0.08)
-    // Primary accent — DIM silver (muted, not bright).
-    static let emerald = Color(red: 0.61, green: 0.64, blue: 0.69) // #9CA3AF
-    static let emeraldSoft = Color(red: 0.61, green: 0.64, blue: 0.69).opacity(0.18)
-    static let emeraldDeep = Color(red: 0.42, green: 0.45, blue: 0.50) // #6B7280
-    static let blueGradient = LinearGradient(
-        colors: [Color(red: 0.72, green: 0.74, blue: 0.78), Color(red: 0.61, green: 0.64, blue: 0.69)],
+    static let border = Color.white.opacity(0.09)
+    /// Primary accent — vivid orange #FF6A2B.
+    static let orange = Color(red: 1.0, green: 0.416, blue: 0.169) // #FF6A2B
+    static let orangeSoft = Color(red: 1.0, green: 0.541, blue: 0.239) // #FF8A3D
+    static let taupe = Color(red: 0.722, green: 0.659, blue: 0.580) // #B8A894
+    static let emerald = orange
+    static let emeraldSoft = orange.opacity(0.16)
+    static let emeraldDeep = Color(red: 0.851, green: 0.325, blue: 0.110) // #D9531C
+    static let orangeGradient = LinearGradient(
+        colors: [orangeSoft, orange],
         startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// Black gradient of the physical card visual.
+    static let blueGradient = orangeGradient
+    /// Matte-black gradient of the physical card visual.
     static let cardGradient = LinearGradient(
-        colors: [Color(red: 0.16, green: 0.16, blue: 0.16), Color(red: 0.04, green: 0.04, blue: 0.04), Color(red: 0.12, green: 0.12, blue: 0.12)],
+        colors: [Color(red: 0.165, green: 0.165, blue: 0.176), Color(red: 0.063, green: 0.063, blue: 0.071), Color(red: 0.118, green: 0.122, blue: 0.133)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// Per-card matte variations: orange / copper / graphite, chosen by index.
+    static func cardGradient(variant: Int) -> LinearGradient {
+        switch ((variant % 3) + 3) % 3 {
+        case 0:
+            return LinearGradient(colors: [Color(red: 0.165, green: 0.165, blue: 0.176), Color(red: 0.063, green: 0.063, blue: 0.071), Color(red: 0.278, green: 0.141, blue: 0.078)],
+                                  startPoint: .topLeading, endPoint: .bottomTrailing)
+        case 1:
+            return LinearGradient(colors: [Color(red: 0.329, green: 0.176, blue: 0.106), Color(red: 0.106, green: 0.071, blue: 0.055), Color(red: 0.165, green: 0.125, blue: 0.102)],
+                                  startPoint: .topLeading, endPoint: .bottomTrailing)
+        default:
+            return LinearGradient(colors: [Color(red: 0.216, green: 0.216, blue: 0.227), Color(red: 0.090, green: 0.094, blue: 0.102), Color(red: 0.149, green: 0.141, blue: 0.133)],
+                                  startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+    }
     static let surfaceGradient = LinearGradient(
-        colors: [Color(red: 0.14, green: 0.14, blue: 0.14), Color(red: 0.10, green: 0.10, blue: 0.10)],
+        colors: [Color(red: 0.133, green: 0.137, blue: 0.149), Color(red: 0.102, green: 0.106, blue: 0.114)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let silverGradient = LinearGradient(
-        colors: [Color(red: 0.91, green: 0.91, blue: 0.91), Color(red: 0.61, green: 0.64, blue: 0.69)],
-        startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// Dark-grey gradient of the Total Balance hero card.
+    static let silverGradient = orangeGradient
+    /// Hero gradient: near-black warmed with a hint of orange.
     static let heroGradient = LinearGradient(
-        colors: [Color(red: 0.18, green: 0.18, blue: 0.18), Color(red: 0.06, green: 0.06, blue: 0.06), Color(red: 0.12, green: 0.12, blue: 0.12)],
+        colors: [Color(red: 0.165, green: 0.149, blue: 0.141), Color(red: 0.090, green: 0.094, blue: 0.102), Color(red: 0.216, green: 0.125, blue: 0.078)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let textPrimary = Color(red: 0.91, green: 0.91, blue: 0.91) // #E8E8E8 off-white, not pure white
-    static let textSecondary = Color(red: 0.54, green: 0.56, blue: 0.60) // #8A8F98 dim silver
-    static let textMuted = Color(red: 0.36, green: 0.38, blue: 0.41) // #5C6068
-    static let danger = Color(red: 0.91, green: 0.91, blue: 0.91) // monochrome: off-white, not red
-    static let warning = Color(red: 0.72, green: 0.74, blue: 0.78) // #B8BCC2
-    static let income = Color(red: 0.91, green: 0.91, blue: 0.91) // monochrome: off-white + sign
-    static let expense = Color(red: 0.54, green: 0.56, blue: 0.60) // #8A8F98 dim silver
-    /// Text on the black physical-card visual.
-    static let cardTextPrimary = Color(red: 0.91, green: 0.91, blue: 0.91)
-    static let cardTextSecondary = Color(red: 0.91, green: 0.91, blue: 0.91).opacity(0.70)
+    static let textPrimary = Color(red: 0.949, green: 0.937, blue: 0.914) // #F2EFE9
+    static let textSecondary = Color(red: 0.655, green: 0.620, blue: 0.573) // #A79E92 warm gray
+    static let textMuted = Color(red: 0.431, green: 0.404, blue: 0.369) // #6E675E
+    static let danger = Color(red: 1.0, green: 0.416, blue: 0.169)
+    static let warning = Color(red: 1.0, green: 0.541, blue: 0.239)
+    static let income = Color(red: 0.949, green: 0.937, blue: 0.914)
+    static let expense = Color(red: 0.655, green: 0.620, blue: 0.573)
+    /// Text on the matte-black physical-card visual.
+    static let cardTextPrimary = Color(red: 0.949, green: 0.937, blue: 0.914)
+    static let cardTextSecondary = Color(red: 0.949, green: 0.937, blue: 0.914).opacity(0.68)
 
     static let cornerRadius: CGFloat = 24
     static let cardPadding: CGFloat = 16
@@ -78,7 +96,7 @@ extension View {
                 RoundedRectangle(cornerRadius: PayTheme.cornerRadius, style: .continuous)
                     .stroke(Color.white.opacity(0.08), lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.40), radius: 16, x: 0, y: 6)
+            .shadow(color: PayTheme.orange.opacity(0.18), radius: 18, x: 0, y: 8)
     }
 
     /// Black physical card visual.

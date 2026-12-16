@@ -16,12 +16,20 @@ struct BudgetsView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     if budgets.isEmpty {
-                        Text("No budgets yet. Add one per category — Sisaloka tracks real spending against it automatically, no manual entry needed.")
-                            .font(.subheadline).foregroundStyle(PayTheme.textSecondary).payCard()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Image(systemName: "target").font(.title2).foregroundStyle(PayTheme.orange)
+                            Text("No budgets yet").font(.headline).foregroundStyle(PayTheme.textPrimary)
+                            Text("Add one per category — Sisaloka tracks real spending against it automatically and shows what is left, no manual entry needed.")
+                                .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .payCard()
                     }
                     ForEach(budgets) { b in
                         let s = spent(for: b.category)
                         let pct = b.monthlyLimit > 0 ? min(s / b.monthlyLimit, 1) : 0
+                        let dayFraction = Double(Calendar.current.component(.day, from: Date())) / Double(Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30)
+                        let paceOK = pct <= dayFraction
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Image(systemName: b.category.systemImage).foregroundStyle(PayTheme.emerald)
@@ -32,8 +40,14 @@ struct BudgetsView: View {
                             ProgressView(value: pct)
                                 .tint(pct >= 1 ? PayTheme.danger : pct >= 0.8 ? PayTheme.warning : PayTheme.emerald)
                             HStack {
-                                Text(pct >= 1 ? "Over budget" : "\(Int(pct * 100))% used · \((b.monthlyLimit - s).asCurrency()) left")
-                                    .font(.caption).foregroundStyle(pct >= 1 ? PayTheme.danger : PayTheme.textSecondary)
+                                Label(pct >= 1 ? "Over budget" : paceOK ? "On pace" : "Too fast",
+                                      systemImage: pct >= 1 ? "exclamationmark.circle.fill" : paceOK ? "checkmark.circle.fill" : "gauge.with.dots.needle.50percent")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(pct >= 1 || !paceOK ? PayTheme.orange : PayTheme.taupe)
+                                    .padding(.horizontal, 8).padding(.vertical, 3)
+                                    .background(Color.white.opacity(0.06)).clipShape(Capsule())
+                                Text("\(Int(pct * 100))% used · \(max(b.monthlyLimit - s, 0).asCurrency()) left")
+                                    .font(.caption).foregroundStyle(PayTheme.textSecondary)
                                 Spacer()
                                 Button(role: .destructive) { context.delete(b); try? context.save() } label: {
                                     Label("Delete", systemImage: "trash").font(.caption)

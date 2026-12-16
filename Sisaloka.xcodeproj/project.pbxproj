@@ -34,6 +34,8 @@
 		4AB75DE1A5B156D1A3798B6A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F04640FF7ED4D05DDA8F3081 /* Assets.xcassets */; };
 		BB6F1DFFA46ED625BE94C6CD /* sample-statement.csv in Resources */ = {isa = PBXBuildFile; fileRef = 1544E66C3A96E1CB8ECA6246 /* sample-statement.csv */; };
 		C0FFEE1020261210ABCDEF01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0FFEE1020261210ABCDEF02 /* PrivacyInfo.xcprivacy */; };
+		F189E5F72C8F248A1B281A93 /* ReceiptScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */; };
+		E91B7C42D9F4BB4A633AEFFC /* ReceiptScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -67,6 +69,8 @@
 		C0FFEE1020261210ABCDEF02 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1544E66C3A96E1CB8ECA6246 /* sample-statement.csv */ = {isa = PBXFileReference; lastKnownFileType = text.csv; path = sample-statement.csv; sourceTree = "<group>"; };
 		E706D039BCEFA7AF830CED7F /* Sisaloka.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sisaloka.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanService.swift; sourceTree = "<group>"; };
+		AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,6 +128,7 @@
 				E8A6BD97B2E63D8B5516CAA6 /* SampleData.swift */,
 				A22A0A2A3B4C5D6E7F8091A3 /* AutomationService.swift */,
 				A44A0A4A5B6C7D8E9F01A2B5 /* NotificationService.swift */,
+				3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -142,6 +147,7 @@
 				E34DB3EAE1A1C8E2707D5C55 /* IntegrationsView.swift */,
 				48D0A433C4CC05F56EB0561C /* SettingsView.swift */,
 				A66A0A6A7B8C9D0E1F23A4B7 /* AutomationView.swift */,
+				AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */,
 				71A9DD4ED6B55095507B5F21 /* Components */,
 			);
 			path = Views;
@@ -267,6 +273,8 @@
 				A11A0A1A2B3C4D5E6F708192 /* AutomationService.swift in Sources */,
 				A33A0A3A4B5C6D7E8F90A1B4 /* NotificationService.swift in Sources */,
 				A55A0A5A6B7C8D9E0F12A3B6 /* AutomationView.swift in Sources */,
+				E91B7C42D9F4BB4A633AEFFC /* ReceiptScanView.swift in Sources */,
+				F189E5F72C8F248A1B281A93 /* ReceiptScanService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

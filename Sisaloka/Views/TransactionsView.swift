@@ -10,12 +10,25 @@ struct TransactionsView: View {
     @State private var filter: PayCategory? = nil
     @State private var showImporter = false
     @State private var editingTx: PayTransaction? = nil
+    @State private var showReceiptScan = false
 
     private var filtered: [PayTransaction] {
         transactions.filter { tx in
             (filter == nil || tx.category == filter) &&
             (search.isEmpty || tx.merchant.localizedCaseInsensitiveContains(search) || tx.rawDescription.localizedCaseInsensitiveContains(search))
         }
+    }
+
+    private var groupedByDay: [(day: Date, items: [PayTransaction])] {
+        let cal = Calendar.current
+        let groups = Dictionary(grouping: filtered) { cal.startOfDay(for: $0.date) }
+        return groups.keys.sorted(by: >).map { (day: $0, items: groups[$0] ?? []) }
+    }
+
+    private func dayLabel(_ day: Date) -> String {
+        if Calendar.current.isDateInToday(day) { return "Today" }
+        if Calendar.current.isDateInYesterday(day) { return "Yesterday" }
+        return day.shortDateLabel
     }
 
     var body: some View {
@@ -30,16 +43,53 @@ struct TransactionsView: View {
                     .padding(.horizontal)
                     .padding(.vertical, 8)
                 }
-                List {
-                    ForEach(filtered) { tx in
-                        TransactionRowView(tx: tx)
-                            .listRowBackground(PayTheme.surface)
-                            .contentShape(Rectangle())
-                            .onTapGesture { editingTx = tx }
-                            .swipeActions {
-                                Button(role: .destructive) { context.delete(tx); try? context.save() } label: { Label("Delete", systemImage: "trash") }
+                if filtered.isEmpty {
+                    VStack(spacing: 12) {
+                        Spacer()
+                        Image(systemName: "doc.viewfinder").font(.largeTitle).foregroundStyle(PayTheme.orange)
+                        Text(transactions.isEmpty ? "No transactions yet" : "Nothing matches")
+                            .font(.headline).foregroundStyle(PayTheme.textPrimary)
+                        Text(transactions.isEmpty
+                             ? "Scan a receipt or import a statement — Sisaloka categorises it for you."
+                             : "Try a different search or category filter.")
+                            .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+                            .multilineTextAlignment(.center)
+                        if transactions.isEmpty {
+                            HStack(spacing: 10) {
+                                Button("Scan receipt") { showReceiptScan = true }
+                                    .buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
+                                Button("Import statement") { showImporter = true }
+                                    .buttonStyle(.bordered).tint(PayTheme.orange)
                             }
+                        }
+                        Spacer()
                     }
+                    .padding(24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                List {
+                    ForEach(groupedByDay, id: \.day) { group in
+                        Section {
+                            ForEach(group.items) { tx in
+                                TransactionRowView(tx: tx)
+                                    .listRowBackground(PayTheme.surface)
+                                    .contentShape(Rectangle())
+                                    .onTapGesture { editingTx = tx }
+                                    .swipeActions {
+                                        Button(role: .destructive) { context.delete(tx); try? context.save() } label: { Label("Delete", systemImage: "trash") }
+                                    }
+                            }
+                        } header: {
+                            HStack {
+                                Text(dayLabel(group.day))
+                                Spacer()
+                                Text(group.items.reduce(0) { $0 + $1.signedAmount }.asCurrency())
+                                    .font(.caption.bold()).foregroundStyle(PayTheme.taupe)
+                            }
+                            .foregroundStyle(PayTheme.textMuted)
+                        }
+                    }
+                }
                 }
                 .listStyle(.plain)
                 .searchable(text: $search, prompt: "Search merchant or description")
@@ -48,9 +98,15 @@ struct TransactionsView: View {
             .payNavBar()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { showReceiptScan = true } label: { Image(systemName: "doc.viewfinder") }
+                        .accessibilityLabel("Scan receipt")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showImporter = true } label: { Image(systemName: "tray.and.arrow.down") }
+                        .accessibilityLabel("Import statement")
                 }
             }
+            .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
             .sheet(item: $editingTx) { tx in TransactionDetailView(tx: tx) }
         }

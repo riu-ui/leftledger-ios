@@ -14,6 +14,7 @@ struct IntegrationsView: View {
     @State private var showAutomation = false
     @State private var showAddCard = false
     @State private var editingAccount: PayAccount?
+    @State private var showReceiptScan = false
 
     private var spentByAccount: [String: Double] {
         var out: [String: Double] = [:]
@@ -53,6 +54,18 @@ struct IntegrationsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
+                        SectionHeader(title: "Scan a receipt")
+                        Text("Photograph a paper receipt and Sisaloka reads the merchant, date and total on this iPhone. The photo is never uploaded and never saved — you check the result before it becomes a transaction.")
+                            .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+                        Button { showReceiptScan = true } label: {
+                            Label("Scan receipt", systemImage: "doc.viewfinder")
+                                .font(.caption.bold())
+                        }
+                        .buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
+                    }
+                    .payCard()
+
+                    VStack(alignment: .leading, spacing: 8) {
                         SectionHeader(title: "Import a statement")
                         Text("Choose a CSV, XLSX or PDF statement downloaded from your bank. The file is processed on this iPhone, categorised, and checked for duplicates. No bank login is required.")
                             .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
@@ -81,6 +94,7 @@ struct IntegrationsView: View {
                         ForEach(["No bank login, password, PIN or OTP",
                                  "No bank website scraping",
                                  "No reading SMS, inbox or other apps by itself",
+                                 "Receipt photos are read on-device, never uploaded or saved",
                                  "Financial records stay on this iPhone"], id: \.self) { line in
                             Label(line, systemImage: "lock.shield").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                         }
@@ -91,6 +105,7 @@ struct IntegrationsView: View {
             }
             .navigationTitle("Integrations")
             .payNavBar()
+            .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
             .sheet(isPresented: $showAutomation) { AutomationView() }
             .sheet(isPresented: $showAddCard) { CardFormView(account: nil) }
@@ -114,14 +129,63 @@ struct CardFormView: View {
     @State private var limitText = ""
     @State private var dueDayText = ""
     @State private var confirmDelete = false
+    @State private var step = 1
 
     private var isValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
         (last4.isEmpty || (last4.count == 4 && last4.allSatisfy(\.isNumber)))
     }
 
+    private var typeOptions: [(value: String, title: String, detail: String, icon: String)] {
+        [("debit", "Debit card", "Balance comes from your account", "creditcard"),
+         ("credit", "Credit card", "Track limit left and due day", "creditcard.fill"),
+         ("checking", "Account", "Bank account without a card", "building.columns"),
+         ("cash", "Cash", "Wallet money you track yourself", "banknote")]
+    }
+
     var body: some View {
         NavigationStack {
+            Group {
+            if account == nil && step == 1 {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("What are you adding?")
+                        .font(.title3.bold()).foregroundStyle(PayTheme.textPrimary)
+                    Text("Step 1 of 2 — pick a type. Only the last 4 digits are ever saved; never a full card number, PIN, or CVV.")
+                        .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
+                    ForEach(typeOptions, id: \.value) { option in
+                        Button {
+                            type = option.value
+                            withAnimation { step = 2 }
+                        } label: {
+                            HStack(spacing: 12) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(PayTheme.emeraldSoft).frame(width: 44, height: 44)
+                                    Image(systemName: option.icon).foregroundStyle(PayTheme.orange)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(option.title).font(.subheadline.bold()).foregroundStyle(PayTheme.textPrimary)
+                                    Text(option.detail).font(.caption).foregroundStyle(PayTheme.textSecondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(PayTheme.textMuted)
+                            }
+                            .padding(12)
+                            .background(PayTheme.surfaceGradient)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PayTheme.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer()
+                }
+                .padding(20)
+                .payScreenBackground()
+                .navigationTitle("Add card")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                }
+            } else {
             Form {
                 Section("Card") {
                     TextField("Card name (e.g. BCA Debit)", text: $name)
@@ -153,9 +217,17 @@ struct CardFormView: View {
             }
             .navigationTitle(account == nil ? "Add card" : "Edit card")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if account == nil && step == 2 {
+                        Button("Back") { withAnimation { step = 1 } }
+                    } else {
+                        Button("Cancel") { dismiss() }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(!isValid)
+                    if account != nil || step == 2 {
+                        Button("Save") { save() }.disabled(!isValid)
+                    }
                 }
             }
             .onAppear(perform: load)
@@ -166,6 +238,8 @@ struct CardFormView: View {
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}
+            }
+            }
             }
         }
     }

@@ -2,17 +2,30 @@ import SwiftUI
 
 struct TransactionRowView: View {
     let tx: PayTransaction
+
+    private var initials: String {
+        let words = tx.merchant.split(separator: " ").prefix(2)
+        let letters = words.compactMap { $0.first.map(String.init) }.joined()
+        return letters.isEmpty ? "?" : letters.uppercased()
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(PayTheme.emeraldSoft).frame(width: 44, height: 44)
-                Image(systemName: tx.category.systemImage).foregroundStyle(PayTheme.emerald)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(PayTheme.emeraldSoft).frame(width: 46, height: 46)
+                Text(initials).font(.subheadline.bold()).foregroundStyle(PayTheme.orange)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(tx.merchant).font(.subheadline.bold()).foregroundStyle(PayTheme.textPrimary).lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(tx.category.displayName).font(.caption).foregroundStyle(PayTheme.textSecondary)
-                    Text("·").foregroundStyle(PayTheme.textMuted)
+                    HStack(spacing: 3) {
+                        Image(systemName: tx.category.systemImage).font(.caption2)
+                        Text(tx.category.displayName).font(.caption2.bold())
+                    }
+                    .foregroundStyle(PayTheme.taupe)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(Color.white.opacity(0.06)).clipShape(Capsule())
                     Text(tx.date.shortDateLabel).font(.caption).foregroundStyle(PayTheme.textMuted)
                     if tx.category == .uncategorized {
                         Text("Needs review").font(.caption.bold()).foregroundStyle(PayTheme.warning)
@@ -27,8 +40,8 @@ struct TransactionRowView: View {
             }
             Spacer()
             Text((tx.kind == .income ? "+" : "−") + tx.amount.asCurrency(tx.currencyCode))
-                .font(.subheadline.bold())
-                .foregroundStyle(tx.kind == .income ? PayTheme.income : PayTheme.textPrimary)
+                .font(.subheadline.bold().monospacedDigit())
+                .foregroundStyle(tx.kind == .income ? PayTheme.income : PayTheme.orange)
         }
         .padding(.vertical, 4)
     }
@@ -73,7 +86,7 @@ struct PaceRingView: View {
     let label: String
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.10), lineWidth: 10)
+            Circle().stroke(PayTheme.orange.opacity(0.14), lineWidth: 10)
             Circle()
                 .trim(from: 0, to: max(0.02, min(progress, 1)))
                 .stroke(PayTheme.silverGradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
@@ -134,7 +147,7 @@ struct SpendingCalendarView: View {
                     .frame(height: 34)
                     .overlay(
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .stroke(isToday ? PayTheme.textPrimary : Color.white.opacity(0.05), lineWidth: isToday ? 1.5 : 1)
+                            .stroke(isToday ? PayTheme.orange : Color.white.opacity(0.05), lineWidth: isToday ? 1.5 : 1)
                     )
                     .accessibilityLabel("Day \(day), spent \(spent.asCurrency())")
                 }
@@ -167,6 +180,8 @@ struct SpendingCalendarView: View {
 struct BankCardVisual: View {
     let account: PayAccount
     let spentThisMonth: Double
+    var variant: Int = 0
+    @State private var flipped = false
 
     private var last4: String {
         if account.last4.count == 4 { return account.last4 }
@@ -186,6 +201,10 @@ struct BankCardVisual: View {
         ZStack(alignment: .topLeading) {
             Circle().fill(Color.white.opacity(0.07)).frame(width: 220, height: 220).offset(x: 210, y: -120)
             Circle().stroke(Color.white.opacity(0.10), lineWidth: 1).frame(width: 300, height: 300).offset(x: 190, y: -150)
+            if flipped {
+                cardBack
+                    .scaleEffect(x: -1, y: 1)
+            } else {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -226,10 +245,52 @@ struct BankCardVisual: View {
                     }
                 }
             }
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
-        .payHeroCard()
+        .padding(PayTheme.cardPadding)
+        .background(PayTheme.cardGradient(variant: variant))
         .clipShape(RoundedRectangle(cornerRadius: PayTheme.cornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: PayTheme.cornerRadius, style: .continuous)
+                .stroke(PayTheme.orange.opacity(0.28), lineWidth: 1)
+        )
+        .shadow(color: PayTheme.orange.opacity(0.20), radius: 18, x: 0, y: 8)
+        .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        .onTapGesture { withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) { flipped.toggle() } }
+        .accessibilityHint("Tap to flip the card")
+    }
+
+    private var cardBack: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(account.name).font(.headline.bold()).foregroundStyle(PayTheme.cardTextPrimary).lineLimit(1)
+                Spacer()
+                Text("•••• \(last4)").font(.subheadline.bold().monospaced()).foregroundStyle(PayTheme.orange)
+            }
+            Rectangle().fill(Color.black.opacity(0.55)).frame(height: 34)
+            HStack(alignment: .top, spacing: 16) {
+                backStat(label: "Spent this month", value: spentThisMonth.asCurrency(account.currencyCode))
+                if account.type == "credit" && account.creditLimit > 0 {
+                    backStat(label: "Limit left", value: max(account.creditLimit - spentThisMonth, 0).asCurrency(account.currencyCode))
+                } else {
+                    backStat(label: "Balance", value: account.balance.asCurrency(account.currencyCode))
+                }
+                if account.dueDay > 0 {
+                    backStat(label: "Due day", value: "\(account.dueDay)")
+                }
+            }
+            Text("Tap to flip back · only the last 4 digits are stored")
+                .font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func backStat(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption).foregroundStyle(PayTheme.cardTextSecondary)
+            Text(value).font(.subheadline.bold()).foregroundStyle(PayTheme.cardTextPrimary).lineLimit(1).minimumScaleFactor(0.7)
+        }
     }
 }
 
@@ -243,7 +304,7 @@ struct CardsCarouselView: View {
             if accounts.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("No cards yet").font(.headline).foregroundStyle(PayTheme.textPrimary)
-                    Text("Add a card manually, import a statement, or set up a card automation in Integrations — your cards will appear here.")
+                    Text("Add your first card in Integrations, import a statement, or set up a card automation — your cards will appear here, swipeable.")
                         .font(.subheadline).foregroundStyle(PayTheme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -251,7 +312,10 @@ struct CardsCarouselView: View {
             } else {
                 TabView(selection: $selected) {
                     ForEach(Array(accounts.enumerated()), id: \.element.id) { index, account in
-                        BankCardVisual(account: account, spentThisMonth: spentByAccount[account.name] ?? 0)
+                        BankCardVisual(account: account, spentThisMonth: spentByAccount[account.name] ?? 0, variant: index)
+                            .scaleEffect(selected == index ? 1 : 0.94)
+                            .opacity(selected == index ? 1 : 0.55)
+                            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: selected)
                             .tag(index)
                             .padding(.horizontal, 4)
                     }
@@ -259,7 +323,7 @@ struct CardsCarouselView: View {
                 .tabViewStyle(.page(indexDisplayMode: .automatic))
                 .frame(height: 238)
                 HStack {
-                    Text("Swipe left / right to change card")
+                    Text("Swipe to change card · tap card to flip")
                         .font(.caption).foregroundStyle(PayTheme.textMuted)
                     Spacer()
                     Text("\(min(selected + 1, accounts.count)) / \(accounts.count)")

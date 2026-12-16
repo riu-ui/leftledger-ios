@@ -21,6 +21,9 @@ enum TransactionSource: String, Codable, CaseIterable {
     /// routes the payment to Sisaloka with their own automation.
     case applePayAutomation = "Apple Pay Automation"
     case cardNotification = "Card Notification"
+    /// Paper receipt scanned by the user; OCR runs on-device and the
+    /// photo is neither uploaded nor saved.
+    case receiptScan = "Receipt Scan"
 
     var systemImage: String {
         switch self {
@@ -33,6 +36,7 @@ enum TransactionSource: String, Codable, CaseIterable {
         case .demo: "flask"
         case .applePayAutomation: "wallet.pass"
         case .cardNotification: "bell.badge"
+        case .receiptScan: "doc.viewfinder"
         }
     }
 }

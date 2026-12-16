@@ -61,6 +61,10 @@ struct AnalyticsView: View {
                                 SectorMark(angle: .value("Amount", amt), innerRadius: .ratio(0.55), angularInset: 2)
                                     .foregroundStyle(by: .value("Category", cat.displayName))
                             }
+                            .chartForegroundStyleScale(range: [PayTheme.orange, PayTheme.orangeSoft, PayTheme.taupe,
+                                                               Color(red: 0.655, green: 0.620, blue: 0.573),
+                                                               Color(red: 0.431, green: 0.404, blue: 0.369),
+                                                               Color(red: 0.851, green: 0.325, blue: 0.110)])
                             .frame(height: 220)
                             ForEach(byCategory, id: \.0) { cat, amt in
                                 VStack(spacing: 6) {

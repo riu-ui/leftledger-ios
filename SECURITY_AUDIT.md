@@ -48,3 +48,12 @@ Fit to continue toward public release after physical iPhone testing and TestFlig
 - XLSX inflate already capped at 4 MB per entry; statement file cap 25 MB from round 1 stands.
 
 Still requires physical-device verification: Face ID flow, Shortcut token flow, import parsers, app-switcher snapshot, clipboard expiry. No static audit can prove those.
+
+
+## Receipt scan (16 December 2026, owner-approved design applied)
+
+- New `ReceiptScanService` / `ReceiptScanView`: VisionKit document camera or a user-picked photo, recognised with Apple's on-device Vision OCR (`VNRecognizeTextRequest`). No network code was added.
+- The receipt photo is never uploaded and never written to disk by the app; only merchant/date/total/category/account fields the user reviews and confirms are stored, as a `Receipt Scan` transaction with the same fingerprint + fuzzy duplicate check as imports.
+- Parsed total is capped at 1 trillion; raw recognised text stored truncated to 200 characters as the transaction description.
+- `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription` state the on-device, never-uploaded, never-saved behaviour; `docs/privacy.md` and `docs/support.md` updated to match.
+- Still requires physical-device verification: camera scan, photo OCR accuracy on real Indonesian receipts, permission prompts.

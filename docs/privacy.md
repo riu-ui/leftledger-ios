@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 10 December 2026
+Last updated: 16 December 2026
 
 Sisaloka is a local-first personal finance tracker.
 
@@ -19,6 +19,10 @@ Sisaloka does not connect to your bank, does not ask for a banking password, PIN
 ## Shortcuts automation
 
 If you enable automation, Sisaloka receives only the payment details your own Shortcuts automation routes to the app. Those details are stored on your iPhone and may be used to show a local notification.
+
+## Receipt scanning
+
+If you scan a paper receipt, Sisaloka reads it with Apple's on-device text recognition. The photo is never uploaded, never sent to an external service, and never saved by the app — only the transaction fields you review and confirm are stored on your iPhone. Camera and photo access are used only for a scan you start.
 
 ## Face ID and passcode
 

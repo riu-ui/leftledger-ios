@@ -16,7 +16,7 @@ Private, local-first personal finance for iPhone. Single user, no account, no ad
 | **Budgets** | Per-category monthly budgets, progress vs real imported spending, over-budget warning |
 | **Subscriptions** | Recurring detection from real history (3+ charges, regular weekly/monthly/yearly interval), confirm-to-track, monthly/yearly totals, cancel |
 | **AI Assistant** | Local-first insights + Q&A computed on-device from your actual records (spending, income, subscriptions, budgets, forecast). No external AI service is used in this build |
-| **Integrations** | Statement import (CSV / XLSX / PDF), **Automation** (Apple Pay / card-app notifications — see below), **Cards & accounts carousel** (same swipeable cards as Home) |
+| **Integrations** | **Receipt scan** (VisionKit document camera / photo, on-device OCR — photo never uploaded or saved), statement import (CSV / XLSX / PDF), **Automation** (Apple Pay / card-app notifications — see below), **Cards & accounts carousel** (same swipeable, tap-to-flip cards as Home) |
 | **Settings** | Face ID toggle, currency, privacy/support links, demo data load/delete, delete-all-data, Automation switches |
 
 ## Design — Black & Silver (muted) theme + swipeable cards (20 Nov 2026)

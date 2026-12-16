@@ -9,6 +9,7 @@ struct HomeView: View {
     @Query private var budgets: [PayBudget]
     @State private var showImporter = false
     @State private var showAutomation = false
+    @State private var showReceiptScan = false
 
     private var balance: Double { accounts.map(\.balance).reduce(0, +) }
     private var monthIncome: Double { transactions.filter { $0.kind == .income && Calendar.current.isDate($0.date, equalTo: Date(), toGranularity: .month) }.map(\.amount).reduce(0, +) }
@@ -79,6 +80,7 @@ struct HomeView: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showImporter = true } label: { Image(systemName: "plus.circle.fill").foregroundStyle(PayTheme.emerald) } } }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
             .sheet(isPresented: $showAutomation) { AutomationView() }
+            .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
         }
     }
 
@@ -98,13 +100,13 @@ struct HomeView: View {
 
     private var hero: some View {
         ZStack(alignment: .topLeading) {
-            Circle().fill(Color.white.opacity(0.08)).frame(width: 240, height: 240).offset(x: 230, y: -150)
-            Circle().stroke(Color.white.opacity(0.10), lineWidth: 1).frame(width: 320, height: 320).offset(x: 210, y: -190)
+            Circle().fill(PayTheme.orange.opacity(0.16)).frame(width: 240, height: 240).offset(x: 230, y: -150)
+            Circle().stroke(PayTheme.taupe.opacity(0.22), lineWidth: 1).frame(width: 320, height: 320).offset(x: 210, y: -190)
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(budgetLimit > 0 ? "LEFT TO SPEND" : "TOTAL BALANCE").font(.caption.bold()).tracking(1.4).foregroundStyle(PayTheme.textSecondary)
-                        Text(leftToSpend.asCurrency()).font(.system(size: 42, weight: .bold, design: .rounded)).foregroundStyle(PayTheme.textPrimary).lineLimit(1).minimumScaleFactor(0.65)
+                        Text(leftToSpend.asCurrency()).font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(PayTheme.orangeGradient).lineLimit(1).minimumScaleFactor(0.65)
                         Text("\(safePerDay.asCurrency()) safe to spend per day · \(daysLeft) days left").font(.subheadline.bold()).foregroundStyle(PayTheme.emerald)
                     }
                     Spacer()
@@ -132,20 +134,20 @@ struct HomeView: View {
 
     private var quickActions: some View {
         HStack(spacing: 10) {
+            Button { showReceiptScan = true } label: { quickLabel(title: "Scan receipt", icon: "doc.viewfinder", highlighted: true) }
             Button { showImporter = true } label: { quickLabel(title: "Import", icon: "tray.and.arrow.down.fill") }
             Button { showAutomation = true } label: { quickLabel(title: "Automate", icon: "bolt.fill") }
             NavigationLink(destination: TransactionsView()) { quickLabel(title: "Activity", icon: "list.bullet.rectangle.fill") }
-            NavigationLink(destination: AIAssistantView()) { quickLabel(title: "Insights", icon: "sparkles") }
         }
     }
 
-    private func quickLabel(title: String, icon: String) -> some View {
+    private func quickLabel(title: String, icon: String, highlighted: Bool = false) -> some View {
         VStack(spacing: 7) {
-            Image(systemName: icon).font(.headline).foregroundStyle(PayTheme.textPrimary)
-            Text(title).font(.caption.bold()).foregroundStyle(PayTheme.textSecondary)
+            Image(systemName: icon).font(.headline).foregroundStyle(highlighted ? .black : PayTheme.orange)
+            Text(title).font(.caption.bold()).foregroundStyle(highlighted ? .black : PayTheme.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(PayTheme.surfaceGradient)
+        .frame(maxWidth: .infinity, minHeight: 44).padding(.vertical, 13)
+        .background(highlighted ? AnyShapeStyle(PayTheme.orangeGradient) : AnyShapeStyle(PayTheme.surfaceGradient))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(PayTheme.border, lineWidth: 1))
     }
@@ -201,7 +203,10 @@ struct HomeView: View {
                     Image(systemName: "tray.and.arrow.down.fill").font(.title2).foregroundStyle(PayTheme.emerald)
                     Text("Your money story starts with one statement.").font(.headline).foregroundStyle(PayTheme.textPrimary)
                     Text("Import CSV, XLSX or PDF. Sisaloka categorises, deduplicates and builds the picture automatically.").font(.subheadline).foregroundStyle(PayTheme.textSecondary)
-                    Button("Import statement") { showImporter = true }.buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
+                    HStack(spacing: 10) {
+                        Button("Scan receipt") { showReceiptScan = true }.buttonStyle(.borderedProminent).tint(PayTheme.emerald).foregroundStyle(.black)
+                        Button("Import statement") { showImporter = true }.buttonStyle(.bordered).tint(PayTheme.orange)
+                    }
                 }
             } else {
                 ForEach(recent) { tx in TransactionRowView(tx: tx) }

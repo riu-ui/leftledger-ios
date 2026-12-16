@@ -26,6 +26,10 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Sisaloka uses Face ID to lock your financial records and unlock them only for you.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Sisaloka uses the camera only to scan a paper receipt you choose. The photo is read on this iPhone, never uploaded, and never saved.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Sisaloka reads only the receipt photo you pick, on this iPhone. It is never uploaded and never saved.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
