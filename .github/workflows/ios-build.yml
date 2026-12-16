@@ -1,10 +1,10 @@
-# Sisaloka — build an unsigned .ipa on GitHub Actions, no Mac needed.
+# Leftledger — build an unsigned .ipa on GitHub Actions, no Mac needed.
 #
 # How it works (free, personal use):
 #  1. Push this repo to GitHub (public repo = unlimited free Actions minutes;
 #     private repo = 2,000 free minutes/month, each build ~10-15 min on macOS).
-#  2. Actions tab -> "Build Sisaloka iOS (unsigned IPA)" -> Run workflow.
-#  3. Download the `sisaloka-ios-unsigned-ipa` artifact, unzip it -> Sisaloka.ipa
+#  2. Actions tab -> "Build Leftledger iOS (unsigned IPA)" -> Run workflow.
+#  3. Download the `leftledger-ios-unsigned-ipa` artifact, unzip it -> Leftledger.ipa
 #  4. Sideload it on Windows with Sideloadly (free) + your free Apple ID:
 #     https://sideloadly.io — connect iPhone by USB, drag the .ipa in,
 #     sign with your Apple ID, install. Then on iPhone:
@@ -18,13 +18,13 @@
 #
 # The .ipa is UNSIGNED by design. GitHub Actions never sees your Apple ID
 # or password — signing happens locally in Sideloadly on your own PC.
-name: Build Sisaloka iOS (unsigned IPA)
+name: Build Leftledger iOS (unsigned IPA)
 
 permissions:
   contents: read
 
 concurrency:
-  group: sisaloka-unsigned-${{ github.ref }}
+  group: leftledger-unsigned-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -32,8 +32,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "Sisaloka/**"
-      - "Sisaloka.xcodeproj/**"
+      - "Leftledger/**"
+      - "Leftledger.xcodeproj/**"
 
 jobs:
   build:
@@ -53,13 +53,13 @@ jobs:
         run: xcodebuild -version
 
       - name: Validate project and scheme
-        run: xcodebuild -list -project Sisaloka.xcodeproj
+        run: xcodebuild -list -project Leftledger.xcodeproj
 
       - name: Build (unsigned)
         run: |
           set -o pipefail
-          xcodebuild -project Sisaloka.xcodeproj \
-            -scheme Sisaloka \
+          xcodebuild -project Leftledger.xcodeproj \
+            -scheme Leftledger \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -configuration Release \
             -derivedDataPath build \
@@ -69,7 +69,7 @@ jobs:
 
       - name: Inspect built app bundle
         run: |
-          APP="build/Build/Products/Release-iphoneos/Sisaloka.app"
+          APP="build/Build/Products/Release-iphoneos/Leftledger.app"
           test -d "$APP"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
@@ -82,21 +82,21 @@ jobs:
       - name: Package .ipa
         run: |
           mkdir -p Payload
-          cp -r "build/Build/Products/Release-iphoneos/Sisaloka.app" Payload/
-          zip -r Sisaloka.ipa Payload
-          ls -lh Sisaloka.ipa
+          cp -r "build/Build/Products/Release-iphoneos/Leftledger.app" Payload/
+          zip -r Leftledger.ipa Payload
+          ls -lh Leftledger.ipa
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v7
         with:
-          name: sisaloka-ios-unsigned-ipa
-          path: Sisaloka.ipa
+          name: leftledger-ios-unsigned-ipa
+          path: Leftledger.ipa
           retention-days: 14
 
       - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: sisaloka-build-log
+          name: leftledger-build-log
           path: build.log
           retention-days: 14

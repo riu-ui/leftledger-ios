@@ -1,9 +1,9 @@
-# Sisaloka — archive and upload to TestFlight.
+# Leftledger — archive and upload to TestFlight.
 # Manual only. Requires Apple Developer Program membership, an App Store
-# Connect app record for id.riulexi.sisaloka, and these GitHub secrets:
+# Connect app record for id.riulexi.leftledger, and these GitHub secrets:
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID
 # Never commit the .p8 key or paste it into chat/issues/logs.
-name: Upload Sisaloka to TestFlight
+name: Upload Leftledger to TestFlight
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sisaloka-testflight
+  group: leftledger-testflight
   cancel-in-progress: false
 
 jobs:
@@ -45,7 +45,7 @@ jobs:
         run: xcodebuild -version
 
       - name: Validate project and scheme
-        run: xcodebuild -list -project Sisaloka.xcodeproj
+        run: xcodebuild -list -project Leftledger.xcodeproj
 
       - name: Write App Store Connect API key
         env:
@@ -73,18 +73,18 @@ jobs:
           PLIST
           plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
 
-      - name: Archive Sisaloka
+      - name: Archive Leftledger
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -o pipefail
           BUILD="${BUILD_NUMBER:-$GITHUB_RUN_NUMBER}"
           xcodebuild archive \
-            -project Sisaloka.xcodeproj \
-            -scheme Sisaloka \
+            -project Leftledger.xcodeproj \
+            -scheme Leftledger \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Sisaloka.xcarchive" \
+            -archivePath "$RUNNER_TEMP/Leftledger.xcarchive" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="$BUILD" \
             -allowProvisioningUpdates \
@@ -97,7 +97,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Sisaloka.xcarchive" \
+            -archivePath "$RUNNER_TEMP/Leftledger.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
@@ -110,7 +110,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: sisaloka-testflight-logs
+          name: leftledger-testflight-logs
           path: |
             archive.log
             export.log
