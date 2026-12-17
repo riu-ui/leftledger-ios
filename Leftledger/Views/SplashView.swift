@@ -1,50 +1,34 @@
 import SwiftUI
 
-/// Launch splash (owner-approved 17 Dec 2026, matching logo v3): two matte
-/// black cards with orange edges slide in tilted, the orange chip glows, an
-/// orange light sweep crosses, then the name rises. ~1.1s, once per launch.
-/// Drawn with SwiftUI shapes only — no image asset dependency.
+/// Launch splash: the owner's exact Leftledger logo image (two matte black
+/// cards, glowing orange chip, orange light trail) fading/scaling in on the
+/// app background, then the name rises. ~1s, once per launch.
 struct SplashView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var cardsIn = false
-    @State private var sweep = false
+    @State private var logoIn = false
     @State private var textIn = false
 
     var body: some View {
         ZStack {
             LedgerTheme.background.ignoresSafeArea()
-            VStack(spacing: 36) {
-                cardStack
+            VStack(spacing: 28) {
+                logoImage
                 nameBlock
             }
+            .padding(.horizontal, 32)
         }
         .onAppear { animate() }
     }
 
-    private var cardStack: some View {
-        ZStack {
-            SplashCard(chip: false)
-                .rotationEffect(.degrees(-14))
-                .offset(x: cardsIn ? 34 : 190, y: cardsIn ? -34 : -70)
-                .opacity(cardsIn ? 1 : 0)
-            SplashCard(chip: true)
-                .rotationEffect(.degrees(-14))
-                .offset(x: cardsIn ? -34 : -190, y: cardsIn ? 34 : 70)
-                .opacity(cardsIn ? 1 : 0)
-            sweepBar
-        }
-        .frame(width: 300, height: 230)
-    }
-
-    private var sweepBar: some View {
-        Capsule()
-            .fill(LinearGradient(colors: [.clear, LedgerTheme.orange.opacity(0.85), .clear],
-                                 startPoint: .leading, endPoint: .trailing))
-            .frame(width: 210, height: 3)
-            .rotationEffect(.degrees(-14))
-            .offset(x: sweep ? 190 : -190, y: -6)
-            .opacity(sweep ? 0 : 0.9)
-            .blur(radius: 1)
+    private var logoImage: some View {
+        Image("LogoSplash")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 264, height: 264)
+            .clipShape(RoundedRectangle(cornerRadius: 56, style: .continuous))
+            .shadow(color: LedgerTheme.orange.opacity(0.22), radius: 28, y: 12)
+            .opacity(logoIn ? 1 : 0)
+            .scaleEffect(logoIn ? 1 : 0.94)
     }
 
     private var nameBlock: some View {
@@ -57,48 +41,16 @@ struct SplashView: View {
                 .foregroundStyle(LedgerTheme.taupe)
         }
         .opacity(textIn ? 1 : 0)
-        .offset(y: textIn ? 0 : 14)
+        .offset(y: textIn ? 0 : 12)
     }
 
     private func animate() {
         if reduceMotion {
-            cardsIn = true
+            logoIn = true
             textIn = true
             return
         }
-        withAnimation(.spring(response: 0.62, dampingFraction: 0.78)) { cardsIn = true }
-        withAnimation(.easeOut(duration: 0.55).delay(0.38)) { sweep = true }
-        withAnimation(.easeOut(duration: 0.45).delay(0.55)) { textIn = true }
-    }
-}
-
-private struct SplashCard: View {
-    let chip: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 16)
-            .fill(LedgerTheme.cardGradient)
-            .frame(width: 196, height: 124)
-            .overlay(borderLine)
-            .overlay(alignment: .bottomLeading) { chipMark }
-            .shadow(color: LedgerTheme.orange.opacity(0.28), radius: 18, y: 8)
-    }
-
-    private var borderLine: some View {
-        RoundedRectangle(cornerRadius: 16)
-            .stroke(LinearGradient(colors: [LedgerTheme.taupe.opacity(0.65), LedgerTheme.orange],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    lineWidth: 1.4)
-    }
-
-    @ViewBuilder
-    private var chipMark: some View {
-        if chip {
-            RoundedRectangle(cornerRadius: 5)
-                .fill(LedgerTheme.orangeGradient)
-                .frame(width: 30, height: 22)
-                .padding(16)
-                .shadow(color: LedgerTheme.orange.opacity(0.8), radius: 7)
-        }
+        withAnimation(.easeOut(duration: 0.55)) { logoIn = true }
+        withAnimation(.easeOut(duration: 0.45).delay(0.4)) { textIn = true }
     }
 }
