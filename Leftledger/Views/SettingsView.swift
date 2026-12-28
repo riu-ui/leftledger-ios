@@ -72,7 +72,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .ledgerNavBar()
             .scrollContentBackground(.hidden)
-            .background(LedgerTheme.background)
+            .background(LedgerAuroraBackground())
             .sheet(isPresented: $showAutomation) { AutomationView() }
             .alert("Delete all data?", isPresented: $showDeleteConfirm) {
                 Button("Delete everything", role: .destructive) { deleteAllData() }

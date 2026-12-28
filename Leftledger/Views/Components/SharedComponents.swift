@@ -211,10 +211,15 @@ struct BankCardVisual: View {
         .frame(maxWidth: .infinity, minHeight: 188, alignment: .leading)
         .padding(LedgerTheme.cardPadding)
         .background(LedgerTheme.cardGradientVariant(variant))
+        .overlay(
+            LinearGradient(colors: [Color.white.opacity(0.14), Color.white.opacity(0.02), Color.clear],
+                           startPoint: .topLeading, endPoint: .center)
+        )
         .clipShape(RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous)
-                .stroke(LedgerTheme.orange.opacity(0.28), lineWidth: 1)
+                .stroke(LinearGradient(colors: [Color.white.opacity(0.38), LedgerTheme.orange.opacity(0.30), Color.white.opacity(0.08)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
         )
         .shadow(color: LedgerTheme.orange.opacity(0.20), radius: 18, x: 0, y: 8)
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))

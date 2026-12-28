@@ -74,7 +74,7 @@ struct HomeView: View {
                 }
                 .padding()
             }
-            .background(LedgerTheme.background.ignoresSafeArea())
+            .background(LedgerAuroraBackground())
             .navigationTitle("Leftledger")
             .ledgerNavBar()
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showImporter = true } label: { Image(systemName: "plus.circle.fill").foregroundStyle(LedgerTheme.emerald) } } }
@@ -94,7 +94,8 @@ struct HomeView: View {
             Label("Local", systemImage: "lock.shield.fill")
                 .font(.caption.bold()).foregroundStyle(LedgerTheme.textPrimary)
                 .padding(.horizontal, 10).padding(.vertical, 7)
-                .background(Color.white.opacity(0.08)).clipShape(Capsule())
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1))
         }
     }
 
@@ -147,9 +148,10 @@ struct HomeView: View {
             Text(title).font(.caption.bold()).foregroundStyle(highlighted ? .black : LedgerTheme.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, minHeight: 44).padding(.vertical, 13)
-        .background(highlighted ? AnyShapeStyle(LedgerTheme.orangeGradient) : AnyShapeStyle(LedgerTheme.surfaceGradient))
+        .background(highlighted ? AnyShapeStyle(LedgerTheme.orangeGradient) : AnyShapeStyle(.ultraThinMaterial))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(LedgerTheme.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(LinearGradient(colors: [Color.white.opacity(0.30), Color.white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+        .shadow(color: .black.opacity(0.30), radius: 10, x: 0, y: 5)
     }
 
     private var cards: some View {

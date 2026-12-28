@@ -81,7 +81,7 @@ struct MainTabView: View {
             }
         }
         .tint(LedgerTheme.emerald)
-        .toolbarBackground(LedgerTheme.surfaceElevated, for: .tabBar)
+        .toolbarBackground(.ultraThinMaterial, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 }

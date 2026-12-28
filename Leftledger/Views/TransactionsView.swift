@@ -142,6 +142,8 @@ struct TransactionsView: View {
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(LedgerAuroraBackground())
     }
 
     @ViewBuilder
@@ -170,7 +172,7 @@ struct TransactionsView: View {
     @ViewBuilder
     private func transactionRow(_ tx: TransactionRecord) -> some View {
         TransactionRowView(tx: tx)
-            .listRowBackground(LedgerTheme.surface)
+            .listRowBackground(Color.white.opacity(0.05))
             .contentShape(Rectangle())
             .onTapGesture { editingTx = tx }
             .swipeActions {

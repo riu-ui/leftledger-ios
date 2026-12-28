@@ -73,33 +73,72 @@ enum LedgerTheme {
     static let cardPadding: CGFloat = 16
 }
 
+// MARK: - Liquid Glass (owner order 28 Dec 2026)
+//
+// Translucent glass surfaces over a soft black-orange aurora: material
+// blur, a thin top highlight, a faint warm tint and a soft shadow.
+// Built on Material (.ultraThinMaterial / .thinMaterial) so it compiles
+// and runs on the iOS 17 deployment target and stays smooth — one
+// material layer per surface, no stacked blurs. The iOS 26 glassEffect
+// API is intentionally not referenced: the CI runner SDK predates it,
+// so naming it would break the build even behind an availability check.
+
+struct LedgerAuroraBackground: View {
+    var body: some View {
+        ZStack {
+            LedgerTheme.background
+            Circle()
+                .fill(LedgerTheme.orange.opacity(0.20))
+                .frame(width: 420, height: 420)
+                .blur(radius: 90)
+                .offset(x: 150, y: -320)
+            Circle()
+                .fill(LedgerTheme.taupe.opacity(0.12))
+                .frame(width: 380, height: 380)
+                .blur(radius: 100)
+                .offset(x: -170, y: 260)
+            Circle()
+                .fill(LedgerTheme.orange.opacity(0.08))
+                .frame(width: 300, height: 300)
+                .blur(radius: 80)
+                .offset(x: 140, y: 420)
+        }
+        .ignoresSafeArea()
+    }
+}
+
 extension View {
+    /// Liquid Glass surface: material blur + warm tint + edge highlight.
+    func ledgerGlass(cornerRadius: CGFloat = LedgerTheme.cornerRadius, tint: Color = .white) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return self
+            .background(.ultraThinMaterial, in: shape)
+            .background(
+                LinearGradient(colors: [tint.opacity(0.10), Color.white.opacity(0.02), LedgerTheme.orange.opacity(0.05)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: shape)
+            .overlay(
+                shape.stroke(
+                    LinearGradient(colors: [Color.white.opacity(0.35), Color.white.opacity(0.06), LedgerTheme.orange.opacity(0.18)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    lineWidth: 1))
+            .shadow(color: .black.opacity(0.35), radius: 16, x: 0, y: 8)
+    }
+
     func ledgerCard() -> some View {
         self
             .padding(LedgerTheme.cardPadding)
-            .background(LedgerTheme.surfaceGradient)
-            .clipShape(RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous)
-                    .stroke(LinearGradient(colors: [Color.white.opacity(0.16), Color.white.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.40), radius: 14, x: 0, y: 6)
+            .ledgerGlass()
     }
 
-    /// Dark-grey hero card for Total Balance (black-silver, off-white text).
+    /// Hero glass: warmer orange tint, still readable over the aurora.
     func ledgerHeroLightCard() -> some View {
         self
             .padding(LedgerTheme.cardPadding)
-            .background(LedgerTheme.heroGradient)
-            .clipShape(RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
-            )
-            .shadow(color: LedgerTheme.orange.opacity(0.18), radius: 18, x: 0, y: 8)
+            .ledgerGlass(tint: LedgerTheme.orange)
     }
 
-    /// Black physical card visual.
+    /// Black physical card visual with a glass sheen (see BankCardVisual).
     func ledgerHeroCard() -> some View {
         self
             .padding(LedgerTheme.cardPadding)
@@ -107,20 +146,20 @@ extension View {
             .clipShape(RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: LedgerTheme.cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.40), radius: 18, x: 0, y: 8)
     }
 
     func ledgerScreenBackground() -> some View {
-        self.background(LedgerTheme.background.ignoresSafeArea())
+        self.background(LedgerAuroraBackground())
     }
 
-    /// Near-black header band for navigation bars (off-white title)
-    /// over the black body. Apply inside a NavigationStack.
+    /// Glass navigation bar over the aurora. Apply inside a NavigationStack.
     func ledgerNavBar() -> some View {
         self
-            .toolbarBackground(LedgerTheme.headerDark, for: .navigationBar)
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
