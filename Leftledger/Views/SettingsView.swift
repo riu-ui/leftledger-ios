@@ -29,6 +29,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        NavigationStack {
             Form {
                 Section("Privacy & security") {
                     Text("Financial records stay on this iPhone. Leftledger has no account, no ads and no tracking, and never asks for a banking password, PIN or OTP.")
@@ -79,6 +80,7 @@ struct SettingsView: View {
             } message: {
                 Text("This permanently deletes transactions, accounts, budgets, subscriptions, learned rules, connection metadata, automation history and app secrets on this device. This cannot be undone.")
             }
+        }
     }
 
     private func deleteAllData() {

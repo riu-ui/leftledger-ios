@@ -17,6 +17,7 @@ struct SubscriptionsView: View {
     private var yearlyTotal: Double { monthlyTotal * 12 }
 
     var body: some View {
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -83,6 +84,7 @@ struct SubscriptionsView: View {
             .navigationTitle("Subscriptions")
             .ledgerNavBar()
             .sheet(isPresented: $showAdd) { AddSubscriptionView() }
+        }
     }
 }
 

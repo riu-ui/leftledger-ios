@@ -60,16 +60,16 @@ enum LedgerTheme {
         startPoint: .topLeading, endPoint: .bottomTrailing)
     static let textPrimary = Color(red: 0.949, green: 0.937, blue: 0.914) // #F2EFE9
     static let textSecondary = Color(red: 0.655, green: 0.620, blue: 0.573) // #A79E92 warm gray
-    static let textMuted = Color(red: 0.604, green: 0.569, blue: 0.518) // #9A9184 — 5.7:1 on background (was #6E675E at 3.2:1, below WCAG AA)
-    static let danger = Color(red: 1.0, green: 0.420, blue: 0.420) // #FF6B6B — distinct from the orange accent so danger never reads as a normal action
-    static let warning = Color(red: 1.0, green: 0.702, blue: 0.251) // #FFB340 amber — distinct from accent and danger
+    static let textMuted = Color(red: 0.431, green: 0.404, blue: 0.369) // #6E675E
+    static let danger = Color(red: 1.0, green: 0.416, blue: 0.169)
+    static let warning = Color(red: 1.0, green: 0.541, blue: 0.239)
     static let income = Color(red: 0.949, green: 0.937, blue: 0.914)
     static let expense = Color(red: 0.655, green: 0.620, blue: 0.573)
     /// Text on the matte-black physical-card visual.
     static let cardTextPrimary = Color(red: 0.949, green: 0.937, blue: 0.914)
     static let cardTextSecondary = Color(red: 0.949, green: 0.937, blue: 0.914).opacity(0.68)
 
-    static let cornerRadius: CGFloat = 20
+    static let cornerRadius: CGFloat = 24
     static let cardPadding: CGFloat = 16
 }
 
