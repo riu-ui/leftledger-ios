@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  applyImport, categorize, detectRecurring, importCSV, importPDFText, monthlyReport, parseAmount, parseDate,
+  applyImport, buildDemoData, categorize, detectRecurring, importCSV, importPDFText, monthlyReport, parseAmount, parseDate,
 } from "../js/engine.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -81,6 +81,18 @@ test("month filters treat YYYY-MM-DD as a local calendar day", () => {
   ]);
   assert.equal(report.income, 8500000);
   assert.equal(report.expenses, 2500000);
+});
+
+test("demo transactions belong to the demo checking account", () => {
+  const demo = buildDemoData(new Date(2026, 11, 31));
+  const checking = demo.accounts.find((account) => account.type === "checking");
+  assert.equal(checking.name, "Demo Account");
+  assert.equal(checking.balance, 12450000);
+  assert.ok(demo.transactions.every((tx) => tx.accountName === checking.name));
+  const spent = demo.transactions
+    .filter((tx) => tx.kind === "expense" && tx.date.startsWith("2026-12"))
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  assert.equal(spent, 3933000);
 });
 
 test("recurring detection needs 3 monthly charges", () => {

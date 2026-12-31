@@ -1,4 +1,4 @@
-const CACHE = "leftledger-web-v3";
+const CACHE = "leftledger-web-v9";
 const ASSETS = [
   "./",
   "./index.html",
