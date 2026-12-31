@@ -34,11 +34,19 @@ on:
     paths:
       - "Leftledger/**"
       - "Leftledger.xcodeproj/**"
+      - "LeftledgerTests/**"
+      - "Tests/**"
+  pull_request:
+    paths:
+      - "Leftledger/**"
+      - "Leftledger.xcodeproj/**"
+      - "LeftledgerTests/**"
+      - "Tests/**"
 
 jobs:
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -54,6 +62,17 @@ jobs:
 
       - name: Validate project and scheme
         run: xcodebuild -list -project Leftledger.xcodeproj
+
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ && /Shutdown|Booted/ {print $2; exit}')
+          test -n "$DEVICE"
+          xcodebuild test -project Leftledger.xcodeproj \
+            -scheme Leftledger \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log
 
       - name: Build (unsigned)
         run: |
@@ -98,5 +117,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: leftledger-build-log
-          path: build.log
+          path: |
+            build.log
+            test.log
+          if-no-files-found: warn
           retention-days: 14

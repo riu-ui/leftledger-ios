@@ -36,6 +36,16 @@
 		F189E5F72C8F248A1B281A93 /* ReceiptScanService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */; };
 		E91B7C42D9F4BB4A633AEFFC /* ReceiptScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */; };
 		0FDD0A384532427A9101C0DD /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D50D14C48444F019C0BF775 /* SplashView.swift */; };
+		B1C2D3E4F5061728394A5B80 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B90 /* TestSupport.swift */; };
+		B1C2D3E4F5061728394A5B81 /* ImportServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B91 /* ImportServiceTests.swift */; };
+		B1C2D3E4F5061728394A5B82 /* DuplicateDetectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B92 /* DuplicateDetectionTests.swift */; };
+		B1C2D3E4F5061728394A5B83 /* CategorizationEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B93 /* CategorizationEngineTests.swift */; };
+		B1C2D3E4F5061728394A5B84 /* RecurringDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B94 /* RecurringDetectorTests.swift */; };
+		B1C2D3E4F5061728394A5B85 /* ReportAndBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B95 /* ReportAndBudgetTests.swift */; };
+		B1C2D3E4F5061728394A5B86 /* ModelCodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B96 /* ModelCodingTests.swift */; };
+		B1C2D3E4F5061728394A5B87 /* indonesian-semicolon.csv in Resources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B97 /* indonesian-semicolon.csv */; };
+		B1C2D3E4F5061728394A5B88 /* indonesian-pdf-lines.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B98 /* indonesian-pdf-lines.txt */; };
+		B1C2D3E4F5061728394A5B89 /* sample-statement.csv in Resources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B99 /* sample-statement.csv */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -71,10 +81,28 @@
 		3C5B93FD1A49B5D9EF7A6B6D /* ReceiptScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanService.swift; sourceTree = "<group>"; };
 		AAFF5649AB4AAE2A77005BBB /* ReceiptScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScanView.swift; sourceTree = "<group>"; };
 		1D50D14C48444F019C0BF775 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B6D /* LeftledgerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LeftledgerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1C2D3E4F5061728394A5B90 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B91 /* ImportServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportServiceTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B92 /* DuplicateDetectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuplicateDetectionTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B93 /* CategorizationEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorizationEngineTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B94 /* RecurringDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringDetectorTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B95 /* ReportAndBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportAndBudgetTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B96 /* ModelCodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCodingTests.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B97 /* indonesian-semicolon.csv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "indonesian-semicolon.csv"; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B98 /* indonesian-pdf-lines.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "indonesian-pdf-lines.txt"; sourceTree = "<group>"; };
+		B1C2D3E4F5061728394A5B99 /* sample-statement.csv */ = {isa = PBXFileReference; lastKnownFileType = text; path = "sample-statement.csv"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		11776FA3EAB3463233FC36BB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1C2D3E4F5061728394A5B70 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -88,7 +116,10 @@
 			isa = PBXGroup;
 			children = (
 				7D128A02237224D83D6F4748 /* Leftledger */,
+				B1C2D3E4F5061728394A5B6E /* LeftledgerTests */,
+				B1C2D3E4F5061728394A5BA0 /* Tests */,
 				E706D039BCEFA7AF830CED7F /* Leftledger.app */,
+				B1C2D3E4F5061728394A5B6D /* LeftledgerTests.xctest */,
 			);
 			sourceTree = "<group>";
 		};
@@ -178,6 +209,38 @@
 			path = SampleStatements;
 			sourceTree = "<group>";
 		};
+		B1C2D3E4F5061728394A5B6E /* LeftledgerTests */ = {
+			isa = PBXGroup;
+			children = (
+				B1C2D3E4F5061728394A5B90 /* TestSupport.swift */,
+				B1C2D3E4F5061728394A5B91 /* ImportServiceTests.swift */,
+				B1C2D3E4F5061728394A5B92 /* DuplicateDetectionTests.swift */,
+				B1C2D3E4F5061728394A5B93 /* CategorizationEngineTests.swift */,
+				B1C2D3E4F5061728394A5B94 /* RecurringDetectorTests.swift */,
+				B1C2D3E4F5061728394A5B95 /* ReportAndBudgetTests.swift */,
+				B1C2D3E4F5061728394A5B96 /* ModelCodingTests.swift */,
+			);
+			path = LeftledgerTests;
+			sourceTree = "<group>";
+		};
+		B1C2D3E4F5061728394A5BA0 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B1C2D3E4F5061728394A5BA1 /* Fixtures */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B1C2D3E4F5061728394A5BA1 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				B1C2D3E4F5061728394A5B97 /* indonesian-semicolon.csv */,
+				B1C2D3E4F5061728394A5B98 /* indonesian-pdf-lines.txt */,
+				B1C2D3E4F5061728394A5B99 /* sample-statement.csv */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -198,6 +261,24 @@
 			productReference = E706D039BCEFA7AF830CED7F /* Leftledger.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B1C2D3E4F5061728394A5B6C /* LeftledgerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1C2D3E4F5061728394A5B72 /* Build configuration list for PBXNativeTarget "LeftledgerTests" */;
+			buildPhases = (
+				B1C2D3E4F5061728394A5B6F /* Sources */,
+				B1C2D3E4F5061728394A5B70 /* Frameworks */,
+				B1C2D3E4F5061728394A5B71 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1C2D3E4F5061728394A5B76 /* PBXTargetDependency */,
+			);
+			name = LeftledgerTests;
+			productName = LeftledgerTests;
+			productReference = B1C2D3E4F5061728394A5B6D /* LeftledgerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -210,6 +291,10 @@
 				TargetAttributes = {
 					A4B844406C7BC981708BACBA = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					B1C2D3E4F5061728394A5B6C = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A4B844406C7BC981708BACBA;
 					};
 				};
 			};
@@ -227,6 +312,7 @@
 			projectRoot = "";
 			targets = (
 				A4B844406C7BC981708BACBA /* Leftledger */,
+				B1C2D3E4F5061728394A5B6C /* LeftledgerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -239,6 +325,16 @@
 				4AB75DE1A5B156D1A3798B6A /* Assets.xcassets in Resources */,
 				BB6F1DFFA46ED625BE94C6CD /* sample-statement.csv in Resources */,
 				C0FFEE1020261210ABCDEF01 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1C2D3E4F5061728394A5B71 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1C2D3E4F5061728394A5B87 /* indonesian-semicolon.csv in Resources */,
+				B1C2D3E4F5061728394A5B88 /* indonesian-pdf-lines.txt in Resources */,
+				B1C2D3E4F5061728394A5B89 /* sample-statement.csv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -278,7 +374,39 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1C2D3E4F5061728394A5B6F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1C2D3E4F5061728394A5B80 /* TestSupport.swift in Sources */,
+				B1C2D3E4F5061728394A5B81 /* ImportServiceTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B82 /* DuplicateDetectionTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B83 /* CategorizationEngineTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B84 /* RecurringDetectorTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B85 /* ReportAndBudgetTests.swift in Sources */,
+				B1C2D3E4F5061728394A5B86 /* ModelCodingTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		B1C2D3E4F5061728394A5B75 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C542D6D68A2BE89FAF7C7102 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4B844406C7BC981708BACBA;
+			remoteInfo = Leftledger;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		B1C2D3E4F5061728394A5B76 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4B844406C7BC981708BACBA /* Leftledger */;
+			targetProxy = B1C2D3E4F5061728394A5B75 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		446ABE6AB476BD65C13F7069 /* Debug */ = {
@@ -329,6 +457,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Leftledger/Leftledger.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				ENABLE_TESTABILITY = YES;
 				INFOPLIST_FILE = Leftledger/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
@@ -354,6 +483,46 @@
 			};
 			name = Release;
 		};
+		B1C2D3E4F5061728394A5B73 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.riulexi.leftledger.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Leftledger.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Leftledger";
+			};
+			name = Debug;
+		};
+		B1C2D3E4F5061728394A5B74 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = id.riulexi.leftledger.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Leftledger.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Leftledger";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +540,15 @@
 			buildConfigurations = (
 				85707D6DBC86D2C4EC82056A /* Debug */,
 				C23AE8FFE26CC4F874B99FAD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1C2D3E4F5061728394A5B72 /* Build configuration list for PBXNativeTarget "LeftledgerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1C2D3E4F5061728394A5B73 /* Debug */,
+				B1C2D3E4F5061728394A5B74 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

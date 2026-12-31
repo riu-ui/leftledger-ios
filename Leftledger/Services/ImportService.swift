@@ -27,25 +27,31 @@ enum ImportService {
     // Indonesian statements normally use day-first dates. Ambiguous
     // slash dates are therefore read as dd/MM/yyyy, never MM/dd/yyyy.
     static let dateFormats = ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy",
-                              "yyyy/MM/dd", "d MMM yyyy", "MMM d, yyyy", "yyyyMMdd"]
+                              "yyyy/MM/dd", "d MMM yyyy", "d MMMM yyyy", "MMM d, yyyy",
+                              "MMMM d, yyyy", "yyyyMMdd"]
 
     static func parseDate(_ s: String) -> Date? {
         var t = s.trimmingCharacters(in: .whitespaces)
         guard !t.isEmpty else { return nil }
-        let indonesianMonths = [
-            "januari": "Jan", "februari": "Feb", "maret": "Mar", "april": "Apr",
-            "mei": "May", "juni": "Jun", "juli": "Jul", "agustus": "Aug",
-            "september": "Sep", "oktober": "Oct", "november": "Nov", "desember": "Dec",
-            "jan": "Jan", "feb": "Feb", "mar": "Mar", "apr": "Apr", "jun": "Jun",
-            "jul": "Jul", "agu": "Aug", "ags": "Aug", "sep": "Sep", "okt": "Oct",
-            "nov": "Nov", "des": "Dec"
+        // Replace longer Indonesian month names first so "des" does not
+        // turn "Desember" into "December" before the full-name mapping runs.
+        let indonesianMonths: [(String, String)] = [
+            ("januari", "January"), ("februari", "February"), ("maret", "March"),
+            ("april", "April"), ("agustus", "August"), ("september", "September"),
+            ("oktober", "October"), ("november", "November"), ("desember", "December"),
+            ("juni", "June"), ("juli", "July"), ("mei", "May"),
+            ("jan", "Jan"), ("feb", "Feb"), ("mar", "Mar"), ("apr", "Apr"),
+            ("jun", "Jun"), ("jul", "Jul"), ("agu", "Aug"), ("ags", "Aug"),
+            ("sep", "Sep"), ("okt", "Oct"), ("nov", "Nov"), ("des", "Dec")
         ]
         for (id, en) in indonesianMonths {
             t = t.replacingOccurrences(of: id, with: en, options: .caseInsensitive)
         }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(secondsFromGMT: 0)
+        // Statement dates are calendar days, so keep them on that day in the
+        // user's timezone instead of shifting west-of-UTC devices backward.
+        f.timeZone = TimeZone.current
         for fmt in dateFormats {
             f.dateFormat = fmt
             if let d = f.date(from: t) { return d }
@@ -220,9 +226,20 @@ enum ImportService {
                   let signed = parseAmount(String(line[amtR])) else { continue }
             let desc = String(line[descR]).trimmingCharacters(in: .whitespaces)
             guard !desc.isEmpty, signed != 0 else { continue }
+            let amountText = String(line[amtR]).uppercased()
+            // PDF lines are usually spending. Treat unsigned amounts as
+            // expenses unless the line is marked CR or written with a plus.
+            let kind: TransactionKind
+            if signed < 0 {
+                kind = .expense
+            } else if amountText.contains("CR") || amountText.contains("+") {
+                kind = .income
+            } else {
+                kind = .expense
+            }
             rows.append(RawTransaction(date: date, merchant: CategorizationEngine.normalizeMerchant(desc),
                                        rawDescription: desc, amount: abs(signed),
-                                       kind: signed < 0 ? .expense : .income))
+                                       kind: kind))
         }
         if rows.isEmpty { errors.append("No transaction lines recognised. PDF layout varies by bank — CSV export from your bank is the most reliable format.") }
         return ImportResult(rows: rows, errors: errors)

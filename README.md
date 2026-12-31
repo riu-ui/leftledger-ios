@@ -5,7 +5,7 @@ Private, local-first personal finance for iPhone. Single user, no account, no ad
 
 **iPhone only · Swift · SwiftUI · SwiftData · Swift Charts · Apple Keychain**
 
-> **Testing status — read first.** This project was built and statically validated on a Linux machine that has no Xcode, no Swift toolchain and no iOS Simulator, so it has **not** yet been run on an iPhone Simulator or a real iPhone. Every Swift file was checked for balanced syntax, duplicate types, valid `project.pbxproj` references, valid plists and valid asset catalogs (see "What was verified" below), but the first real build on a Mac is still the test that matters. Do not treat any feature as proven until you have run the checklist in "First-run test checklist". No feature in this README is claimed as tested on-device.
+> **Testing status — read first.** Unit tests in `LeftledgerTests` have been run on an iOS Simulator with `xcodebuild test`. The app still needs first-run testing on a physical iPhone. Do not treat UI, Face ID/passcode, Shortcuts automation, or on-device import as proven until you have run the checklist in "First-run test checklist".
 
 ## What it does
 
@@ -87,6 +87,7 @@ Or double-click `Leftledger.xcodeproj` in Finder.
 ### 3. Run on Simulator (fastest first test)
 1. Choose a simulator, e.g. **iPhone 16 Pro, iOS 18**, in the run destination menu.
 2. Press **⌘R** (Product → Run).
+3. Run unit tests: `xcodebuild test -project Leftledger.xcodeproj -scheme Leftledger -destination 'platform=iOS Simulator,name=iPhone 16' -configuration Debug`
 
 ### 4. Run on a real iPhone
 1. Connect the iPhone by USB (or Wi-Fi after first pairing).
@@ -121,6 +122,8 @@ Or double-click `Leftledger.xcodeproj` in Finder.
 
 ```
 Leftledger.xcodeproj/            Xcode project (iOS 17, iPhone only, no dependencies)
+LeftledgerTests/                 XCTest unit tests for import, duplicates, reports
+Tests/Fixtures/                  Indonesian CSV/PDF fixtures used by LeftledgerTests
 Leftledger/
   LeftledgerApp.swift            @main, SwiftData ModelContainer (local-first)
   Info.plist                  Camera/photo usage strings, orientations
