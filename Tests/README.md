@@ -1,6 +1,10 @@
 # Parser fixtures
 
-These fixtures document the Indonesian statement formats Leftledger must keep supporting. They are not yet wired into an XCTest target; run them through the app/import preview during device testing until a test target is added.
+These fixtures document the Indonesian statement formats Leftledger must keep supporting. They are wired into the `LeftledgerTests` XCTest target. Run them with:
+
+```bash
+xcodebuild test -project Leftledger.xcodeproj -scheme Leftledger -destination 'platform=iOS Simulator,name=iPhone 16' -configuration Debug
+```
 
 Expected:
 - `Leftledger/Resources/SampleStatements/sample-statement.csv`: 11 rows, 1 income, 10 expenses, IDR amounts with dot thousands separators.

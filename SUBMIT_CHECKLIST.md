@@ -31,7 +31,7 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes and redesig
 - [x] Add per-install secret token to Shortcuts automation URL; token is generated on-device, stored in Keychain, required for `leftledger://` and legacy `leftledger://` / `leftledger://`, rotatable in Automation settings, and never persisted in the pending queue
 - [x] Replace demo bank/brand names with generic IDR demo data; demo transactions/accounts/budgets/subscriptions are marked and clear-demo removes all four types (device verification still pending)
 - [x] Make IDR the default account/transaction/demo currency and remove the unused currency picker; explicit foreign-currency automation amounts remain supported
-- [ ] Add XCTest target; Indonesian CSV/semicolon/PDF fixtures and expected results are in `Tests/`, parser now handles Indonesian headers, day-first dates, Rp/IDR, dot-thousands/comma-decimal amounts, DB/DR/CR, and semicolon CSV. Duplicate/device import verification still pending
+- [x] Add XCTest target; Indonesian CSV/semicolon/PDF fixtures and expected results are in `Tests/`, parser now handles Indonesian headers, day-first dates, Rp/IDR, dot-thousands/comma-decimal amounts, DB/DR/CR, and semicolon CSV. `LeftledgerTests` covers import fixtures, re-import duplicate detection, categorisation, recurring detection, report/budget math, and model encode/decode. Device import verification still pending
 - [x] Replace SwiftData ModelContainer `fatalError` with non-destructive in-memory recovery mode and visible warning; saved store files are left untouched
 - [ ] Test Face ID on physical iPhone; code default remains lock required, onboarding now waits until unlock, passcode fallback remains system-handled, and pending automation stores authorised payment fields without the secret
 - [ ] Test empty state, demo state, import, budgets, subscriptions, analytics, reports, settings, and delete-all on a real iPhone
@@ -39,8 +39,8 @@ Status per 10 December 2026: **not submit-ready yet**. P0 code fixes and redesig
 ## Gate 2 — Build verification
 
 - [ ] Push code and binary app icons to GitHub through a route that preserves PNG files
-- [ ] Paste prepared workflows into GitHub; local `ios-build.yml` and `testflight.yml` are ready and YAML-validated, but the GitHub App cannot write `.github/workflows/*`. See `WORKFLOW_SETUP.md`
-- [ ] Run GitHub Actions/Xcode build
+- [ ] Paste prepared workflows into GitHub; local `ios-build.yml` now runs `LeftledgerTests` on an iOS Simulator before the unsigned IPA build, and `testflight.yml` is ready. If a GitHub App cannot write `.github/workflows/*`, paste the files from this branch. See `WORKFLOW_SETUP.md`
+- [ ] Run GitHub Actions/Xcode build and confirm the unit-test step passes
 - [ ] Inspect built app Info.plist: bundle ID, executable, display name, version, build, launch screen, URL schemes
 - [ ] Confirm app icon appears in the built bundle and on the Home Screen
 - [ ] Install the new build on the user's iPhone and complete first-run testing

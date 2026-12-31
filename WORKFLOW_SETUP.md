@@ -8,9 +8,9 @@ Repository: https://github.com/riu-ui/leftledger-ios
 
 File: `.github/workflows/ios-build.yml`
 
-Purpose: compile Leftledger on `macos-15-intel`, inspect the built bundle, package `Leftledger.ipa` (internal product name retained), and upload artifact `leftledger-ios-unsigned-ipa` for Sideloadly/device testing.
+Purpose: run `LeftledgerTests` on an iOS Simulator, then compile Leftledger on `macos-15-intel`, inspect the built bundle, package `Leftledger.ipa` (internal product name retained), and upload artifact `leftledger-ios-unsigned-ipa` for Sideloadly/device testing.
 
-It runs manually or when `Leftledger/**` / `Leftledger.xcodeproj/**` changes on `main`.
+It runs manually, on pull requests, or when `Leftledger/**`, `Leftledger.xcodeproj/**`, `LeftledgerTests/**`, or `Tests/**` changes on `main`.
 
 Bundle checks included:
 
