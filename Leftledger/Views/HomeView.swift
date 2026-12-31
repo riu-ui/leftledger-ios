@@ -65,19 +65,19 @@ struct HomeView: View {
                     hero
                     quickActions
                     cards
-                    SpendingCalendarView(transactions: transactions, month: Date())
-                    monthStats
-                    forecastCard
-                    spendingTrend
                     recentCard
+                    monthStats
                     subscriptionsCard
+                    spendingTrend
+                    forecastCard
+                    SpendingCalendarView(transactions: transactions, month: Date())
                 }
                 .padding()
             }
             .background(LedgerAuroraBackground())
             .navigationTitle("Leftledger")
             .ledgerNavBar()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showImporter = true } label: { Image(systemName: "plus.circle.fill").foregroundStyle(LedgerTheme.emerald) } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showImporter = true } label: { Image(systemName: "plus.circle.fill").foregroundStyle(LedgerTheme.emerald) }.accessibilityLabel("Import statement") } }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
             .sheet(isPresented: $showAutomation) { AutomationView() }
             .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }

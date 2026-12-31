@@ -20,7 +20,6 @@ struct AIAssistantView: View {
     }
 
     var body: some View {
-        NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
@@ -64,7 +63,7 @@ struct AIAssistantView: View {
                                         Text(m.text).font(.subheadline).foregroundStyle(m.isUser ? .black : LedgerTheme.textPrimary)
                                         if !m.isUser {
                                             Text("Answered locally on-device")
-                                                .font(.caption2).foregroundStyle(LedgerTheme.textMuted)
+                                                .font(.caption).foregroundStyle(LedgerTheme.textMuted)
                                         }
                                     }
                                     .padding(12)
@@ -87,7 +86,6 @@ struct AIAssistantView: View {
             }
             .navigationTitle("AI Assistant")
             .ledgerNavBar()
-        }
     }
 
     private func send(_ text: String) {

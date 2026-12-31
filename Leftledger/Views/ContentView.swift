@@ -61,23 +61,20 @@ struct MainTabView: View {
                     .frame(maxWidth: .infinity)
                     .background(Color.yellow)
             }
+            // Five tabs max: eight tabs collapse into iOS's cramped "More"
+            // overflow and hide half the app. Secondary screens live in
+            // MoreView as clear, labelled rows instead.
             TabView {
             HomeView()
                 .tabItem { Label("Home", systemImage: "house.fill") }
             TransactionsView()
-                .tabItem { Label("Transactions", systemImage: "list.bullet.rectangle") }
+                .tabItem { Label("Activity", systemImage: "list.bullet.rectangle") }
             AnalyticsView()
                 .tabItem { Label("Analytics", systemImage: "chart.bar.fill") }
             BudgetsView()
                 .tabItem { Label("Budgets", systemImage: "wallet.pass") }
-            SubscriptionsView()
-                .tabItem { Label("Subscriptions", systemImage: "repeat") }
-            AIAssistantView()
-                .tabItem { Label("Assistant", systemImage: "sparkles") }
-            IntegrationsView()
-                .tabItem { Label("Integrations", systemImage: "link") }
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+            MoreView()
+                .tabItem { Label("More", systemImage: "ellipsis.circle.fill") }
             }
         }
         .tint(LedgerTheme.emerald)
@@ -101,7 +98,7 @@ struct OnboardingView: View {
                     ("iphone", "Stays on this iPhone", "Your records never leave this device. There is no account and no server."),
                     ("sparkles", "Local insights", "Insights are computed on your iPhone from your own records."),
                     ("lock.shield", "No bank login", "Import statements you download yourself. Leftledger never asks for a banking password, PIN or OTP."),
-                    ("bolt.fill", "Automatic notifications", "Pay with Apple Pay and Leftledger can log it and notify you — set up once in Shortcuts, under Integrations → Automation. It only receives payments you route to it."),
+                    ("bolt.fill", "Automatic notifications", "Pay with Apple Pay and Leftledger can log it and notify you — set up once in Shortcuts, under More → Cards & import → Automation. It only receives payments you route to it."),
                 ], id: \.1) { icon, title, body in
                     HStack(alignment: .top, spacing: 14) {
                         Image(systemName: icon).foregroundStyle(LedgerTheme.emerald).font(.title3)
@@ -113,12 +110,66 @@ struct OnboardingView: View {
                 }
                 Spacer()
                 Button("Get started", action: done)
-                    .font(.headline).frame(maxWidth: .infinity).padding()
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
                     .background(LedgerTheme.emerald).foregroundStyle(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .padding(24)
             .ledgerScreenBackground()
         }
+    }
+}
+
+/// Secondary screens, grouped by task with a one-line explanation each,
+/// so nothing is hidden behind an unlabelled tab or icon.
+struct MoreView: View {
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 12) {
+                    moreRow(title: "Subscriptions",
+                            subtitle: "Recurring charges detected from your history",
+                            icon: "repeat") { SubscriptionsView() }
+                    moreRow(title: "Assistant",
+                            subtitle: "Local insights from your own records",
+                            icon: "sparkles") { AIAssistantView() }
+                    moreRow(title: "Cards & import",
+                            subtitle: "Your cards, statement import and automation",
+                            icon: "link") { IntegrationsView() }
+                    moreRow(title: "Settings",
+                            subtitle: "Privacy, automation, demo and delete data",
+                            icon: "gearshape") { SettingsView() }
+                }
+                .padding()
+            }
+            .background(LedgerAuroraBackground())
+            .navigationTitle("More")
+            .ledgerNavBar()
+        }
+    }
+
+    private func moreRow<Destination: View>(title: String, subtitle: String, icon: String,
+                                            @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink(destination: destination) {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(LedgerTheme.emeraldSoft).frame(width: 48, height: 48)
+                    Image(systemName: icon).font(.title3).foregroundStyle(LedgerTheme.orange)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.headline).foregroundStyle(LedgerTheme.textPrimary)
+                    Text(subtitle).font(.subheadline).foregroundStyle(LedgerTheme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.bold()).foregroundStyle(LedgerTheme.textMuted)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .ledgerCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title). \(subtitle)")
     }
 }

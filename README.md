@@ -20,6 +20,10 @@ Private, local-first personal finance for iPhone. Single user, no account, no ad
 | **Integrations** | **Receipt scan** (VisionKit document camera / photo, on-device OCR — photo never uploaded or saved), statement import (CSV / XLSX / PDF), **Automation** (Apple Pay / card-app notifications — see below), **Cards & accounts carousel** (same swipeable, tap-to-flip cards as Home) |
 | **Settings** | Currency, privacy/support links, demo data load/delete, delete-all-data, Automation switches |
 
+## Design — UI polish (31 Dec 2026)
+
+Five tabs only (Home, Activity, Analytics, Budgets, More): the previous eight tabs collapsed into iOS's cramped overflow and hid half the app. Subscriptions, Assistant, Cards & import and Settings now live under More as labelled rows with one-line explanations. Home leads with balance, quick actions, cards and recent activity; trend, forecast and the spending calendar moved below. Muted text was lightened from 3.2:1 to 5.7:1 contrast (WCAG AA), danger/warning got colours distinct from the orange accent, expenses no longer render in alarm-orange, and the smallest captions were bumped up a size.
+
 ## Design — Black & Silver (muted) theme + swipeable cards (20 Nov 2026)
 
 User's direction after grey-navy: black silver, but not too bright ("hitam silver tapi jgn terlalu terang", 20 Nov 2026). Black base with DIM silver — no bright white, no bright silver: header `#0A0A0A`, body `#141414`, cards `#1E1E1E`, accent dim silver `#9CA3AF`, text off-white `#E8E8E8`, secondary dim silver `#8A8F98`. Income is off-white and expenses are dim silver, both with +/− signs. The app forces the dark scheme (`preferredColorScheme(.dark)` in `LeftledgerApp.swift`) and applies the near-black header via `ledgerNavBar()`. The physical card visual is black with a muted silver chip.

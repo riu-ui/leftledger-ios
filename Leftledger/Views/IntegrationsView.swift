@@ -25,7 +25,6 @@ struct IntegrationsView: View {
     }
 
     var body: some View {
-        NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     cardsSection
@@ -36,14 +35,13 @@ struct IntegrationsView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Integrations")
+            .navigationTitle("Cards & import")
             .ledgerNavBar()
             .sheet(isPresented: $showReceiptScan) { ReceiptScanView() }
             .sheet(isPresented: $showImporter) { ImportSheetView() }
             .sheet(isPresented: $showAutomation) { AutomationView() }
             .sheet(isPresented: $showAddCard) { CardFormView(account: nil) }
             .sheet(item: $editingAccount) { account in CardFormView(account: account) }
-        }
     }
 
     @ViewBuilder

@@ -36,7 +36,7 @@ struct AIAssistantService {
         let monthlySubs = active.map(\.monthlyCost).reduce(0, +)
         if !active.isEmpty {
             out.append(Insight(title: "\(active.count) active subscriptions",
-                               body: "About \(monthlySubs.asCurrency()) / month. Review them on the Subscriptions tab — cancelling one unused service is the fastest saving.",
+                               body: "About \(monthlySubs.asCurrency()) / month. Review them under More → Subscriptions — cancelling one unused service is the fastest saving.",
                                tone: .neutral))
         }
         // Uncategorised.

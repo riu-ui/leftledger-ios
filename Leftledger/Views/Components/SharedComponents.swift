@@ -20,8 +20,8 @@ struct TransactionRowView: View {
                 Text(tx.merchant).font(.subheadline.bold()).foregroundStyle(LedgerTheme.textPrimary).lineLimit(1)
                 HStack(spacing: 6) {
                     HStack(spacing: 3) {
-                        Image(systemName: tx.category.systemImage).font(.caption2)
-                        Text(tx.category.displayName).font(.caption2.bold())
+                        Image(systemName: tx.category.systemImage).font(.caption)
+                        Text(tx.category.displayName).font(.caption.bold())
                     }
                     .foregroundStyle(LedgerTheme.taupe)
                     .padding(.horizontal, 7).padding(.vertical, 2)
@@ -32,16 +32,16 @@ struct TransactionRowView: View {
                     }
                 }
                 HStack(spacing: 4) {
-                    Image(systemName: tx.source.systemImage).font(.caption2)
-                    Text(tx.source.rawValue).font(.caption2)
-                    Text("· \(tx.syncStatus.rawValue)").font(.caption2)
+                    Image(systemName: tx.source.systemImage).font(.caption)
+                    Text(tx.source.rawValue).font(.caption)
+                    Text("· \(tx.syncStatus.rawValue)").font(.caption)
                 }
                 .foregroundStyle(LedgerTheme.textMuted)
             }
             Spacer()
             Text((tx.kind == .income ? "+" : "−") + tx.amount.asCurrency(tx.currencyCode))
                 .font(.subheadline.bold().monospacedDigit())
-                .foregroundStyle(tx.kind == .income ? LedgerTheme.income : LedgerTheme.orange)
+                .foregroundStyle(tx.kind == .income ? LedgerTheme.income : LedgerTheme.textSecondary)
         }
         .padding(.vertical, 4)
     }
@@ -53,7 +53,7 @@ struct SectionHeader: View {
         Text(title.uppercased())
             .font(.caption.bold())
             .tracking(1)
-            .foregroundStyle(LedgerTheme.textMuted)
+            .foregroundStyle(LedgerTheme.textSecondary)
     }
 }
 
@@ -73,7 +73,7 @@ struct StatCard: View {
             }
             Text(value).font(.headline).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.72)
             if let detail {
-                Text(detail).font(.caption2).foregroundStyle(LedgerTheme.textMuted).lineLimit(2)
+                Text(detail).font(.caption).foregroundStyle(LedgerTheme.textMuted).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,7 +94,7 @@ struct PaceRingView: View {
             VStack(spacing: 1) {
                 Text("\(Int(min(max(progress, 0), 1) * 100))%")
                     .font(.headline.bold()).foregroundStyle(LedgerTheme.textPrimary)
-                Text(label).font(.caption2).foregroundStyle(LedgerTheme.textMuted)
+                Text(label).font(.caption).foregroundStyle(LedgerTheme.textMuted)
             }
         }
         .frame(width: 92, height: 92)
@@ -153,13 +153,13 @@ struct SpendingCalendarView: View {
                 }
             }
             HStack(spacing: 6) {
-                Text("Less").font(.caption2).foregroundStyle(LedgerTheme.textMuted)
+                Text("Less").font(.caption).foregroundStyle(LedgerTheme.textMuted)
                 ForEach([0.08, 0.30, 0.55, 0.85], id: \.self) { opacity in
                     RoundedRectangle(cornerRadius: 4).fill(LedgerTheme.emerald.opacity(opacity)).frame(width: 18, height: 10)
                 }
-                Text("More").font(.caption2).foregroundStyle(LedgerTheme.textMuted)
+                Text("More").font(.caption).foregroundStyle(LedgerTheme.textMuted)
                 Spacer()
-                Text(month.monthYearLabel).font(.caption2).foregroundStyle(LedgerTheme.textMuted)
+                Text(month.monthYearLabel).font(.caption).foregroundStyle(LedgerTheme.textMuted)
             }
         }
         .ledgerCard()
@@ -338,7 +338,7 @@ struct CardsCarouselView: View {
             if accounts.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("No cards yet").font(.headline).foregroundStyle(LedgerTheme.textPrimary)
-                    Text("Add your first card in Integrations, import a statement, or set up a card automation — your cards will appear here, swipeable.")
+                    Text("Add your first card in More → Cards & import, import a statement, or set up a card automation — your cards will appear here, swipeable.")
                         .font(.subheadline).foregroundStyle(LedgerTheme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
