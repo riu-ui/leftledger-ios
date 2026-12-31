@@ -115,7 +115,11 @@ Or double-click `Leftledger.xcodeproj` in Finder.
 - **Forecast:** a 3-month average, not a prediction market — with sparse history it says so.
 - **Automation:** Apple Pay Wallet trigger catches tap-to-pay only; online / swipe payments need the iOS 27 notification trigger, or CSV import. Notification-text parsing is best-effort and rejects a payment when no amount can be found.
 - **App icon:** `Assets.xcassets/AppIcon.appiconset` ships with the required slots but no artwork yet. Add a 1024×1024 icon in Xcode (AppIcon) before any TestFlight/App Store submission.
-- **No macOS / iPad / Android / web version.** iPhone only, by design.
+- **Native app is iPhone only.** A separate installable web PWA lives in `web/` so the owner can try Leftledger in iPhone Safari before an Apple Developer account is available. See `web/README.md`.
+
+## Web PWA (Safari test build)
+
+The `web/` folder is a local-first Progressive Web App with the same budget, import, analytics, and subscription flows. It does not change the Swift project. Serve it with `cd web && python3 -m http.server 4173`, open the URL in Safari, then Share → Add to Home Screen.
 
 ## Project structure
 
