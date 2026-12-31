@@ -65,6 +65,7 @@ function txDate(tx) { return asDate(tx.date); }
 async function refresh() {
   state.data = await loadAll();
   state.data.transactions.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  state.data.accounts.sort(compareAccounts);
   render();
 }
 
@@ -143,13 +144,25 @@ function calendarHtml(month) {
   </div>`;
 }
 
+function compareAccounts(a, b) {
+  const rank = (account) => (account.type === "checking" ? 0 : account.type === "cash" ? 1 : 2);
+  return rank(a) - rank(b) || String(a.name).localeCompare(String(b.name));
+}
+
+function accountSpendKey(accountName) {
+  return accountName === "Demo" ? "Demo Account" : accountName;
+}
+
 function cardsHtml() {
   const accounts = state.data.accounts;
   if (!accounts.length) {
     return `<div class="glass"><strong>${esc(t("noCards"))}</strong><p class="muted">${esc(t("noCardsBody"))}</p></div>`;
   }
   const spentBy = {};
-  for (const tx of monthTx().filter((x) => x.kind === "expense")) spentBy[tx.accountName] = (spentBy[tx.accountName] || 0) + tx.amount;
+  for (const tx of monthTx().filter((x) => x.kind === "expense")) {
+    const key = accountSpendKey(tx.accountName);
+    spentBy[key] = (spentBy[key] || 0) + tx.amount;
+  }
   const cards = accounts.map((a, i) => {
     const last4 = (a.last4 && a.last4.length === 4) ? a.last4 : ((a.name.match(/\d/g) || []).slice(-4).join("") || "••••");
     const spent = spentBy[a.name] || 0;
@@ -824,7 +837,11 @@ async function boot() {
   state.lang = settings.lang === "id" ? "id" : "en";
   state.onboarded = !!settings.onboarded;
   render();
-  try { state.data = await loadAll(); } catch { /* private mode */ }
+  try {
+    state.data = await loadAll();
+    state.data.transactions.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    state.data.accounts.sort(compareAccounts);
+  } catch { /* private mode */ }
   setTimeout(() => { state.splash = false; render(); }, 1100);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

@@ -653,9 +653,9 @@ export function buildDemoData(now = new Date()) {
     currencyCode: "IDR",
     source: "Demo Data",
     syncStatus: "Imported",
-    accountName: "Demo",
+    accountName: "Demo Account",
     notes: "",
-    fingerprint: fingerprint(date, amount, merchant, "Demo"),
+    fingerprint: fingerprint(date, amount, merchant, "Demo Account"),
     isRecurring: false,
     createdAt: new Date().toISOString(),
   }));
