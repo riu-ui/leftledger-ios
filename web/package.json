@@ -1,0 +1,10 @@
+{
+  "name": "leftledger-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/check-static.js",
+    "start": "python3 -m http.server ${PORT:-4173} --bind 0.0.0.0",
+    "test": "node --test tests/engine.test.js"
+  }
+}
