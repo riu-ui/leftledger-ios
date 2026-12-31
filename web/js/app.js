@@ -90,12 +90,6 @@ function spentFor(category, month = new Date()) {
   return monthTx(month).filter((t) => t.kind === "expense" && t.category === category).reduce((s, t) => s + t.amount, 0);
 }
 
-function forecastNote(f) {
-  if (f.trendNote === "low") return t("forecastLow");
-  if (f.trendNote === "over") return t("forecastOver");
-  return t("forecastOk");
-}
-
 function download(name, text, type) {
   const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
@@ -106,15 +100,12 @@ function download(name, text, type) {
 
 function txRow(tx) {
   const sign = tx.kind === "income" ? "+" : "−";
+  const note = tx.category === "uncategorized" ? t("needsReview") : tx.source === "Demo Data" ? t("demoBadge") : tx.source;
   return `<div class="tx" data-tx="${esc(tx.id)}">
     <div class="avatar">${esc(initials(tx.merchant))}</div>
     <div class="meta">
       <div class="name">${esc(tx.merchant)}</div>
-      <div class="sub"><span class="chip">${esc(t("cat_" + tx.category))}</span> ${esc(shortDate(tx.date))}
-        ${tx.category === "uncategorized" ? `<span class="warn">${esc(t("needsReview"))}</span>` : ""}
-        ${tx.source === "Demo Data" ? `<span class="chip">${esc(t("demoBadge"))}</span>` : ""}
-      </div>
-      <div class="sub">${esc(tx.source)} · ${esc(tx.syncStatus)}</div>
+      <div class="sub"><span class="chip">${esc(t("cat_" + tx.category))}</span><span>${esc(note)}</span></div>
     </div>
     <div class="amt ${tx.kind === "income" ? "in" : "out"}">${sign}${esc(money(tx.amount, tx.currencyCode))}</div>
   </div>`;
@@ -210,28 +201,30 @@ function homeScreen() {
   const maxS = Math.max(1, ...series.map((s) => s.spent));
   const recent = state.data.transactions.slice(0, 5);
   const upcoming = state.data.subscriptions.filter((s) => s.isActive).sort((a, b) => String(a.nextDate).localeCompare(String(b.nextDate)));
-  const circ = 2 * Math.PI * 36;
+  const circ = 2 * Math.PI * 32;
   const dash = circ * Math.min(Math.max(progress, 0.02), 1);
   return `
     <div class="header-line">
-      <div><div class="month">${esc(monthLabel(new Date()).toUpperCase())}</div><h3>${esc(t("tagline"))}</h3></div>
+      <div class="month">${esc(monthLabel(new Date()).toUpperCase())}</div>
       <div class="pill">🔒 ${esc(t("local"))}</div>
     </div>
     <div class="glass hero">
+      <span class="hero-orb" aria-hidden="true"></span>
+      <span class="hero-ring" aria-hidden="true"></span>
       <div class="hero-row">
         <div>
           <div class="kicker">${esc(budgetLimit > 0 ? t("leftToSpend") : t("totalBalance"))}</div>
           <div class="big">${esc(money(left))}</div>
-          <div class="safe">${esc(daysLeft === 1 ? t("safePerDayOne", { amount: money(safe) }) : t("safePerDay", { amount: money(safe), days: daysLeft }))}</div>
+          <div class="safe">${esc(daysLeft === 1 ? t("oneDayLeft") : t("safePerDay", { amount: money(safe), days: daysLeft }))}</div>
         </div>
-        ${budgetLimit > 0 ? `<div class="ring"><svg width="92" height="92"><circle cx="46" cy="46" r="36" stroke="rgba(255,106,43,.14)" stroke-width="10" fill="none"/><circle cx="46" cy="46" r="36" stroke="#ff6a2b" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${dash} ${circ}"/></svg><div class="lbl">${Math.round(Math.min(progress, 1) * 100)}%<small>${esc(t("used"))}</small></div></div>` : ""}
+        ${budgetLimit > 0 ? `<div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="32" stroke="rgba(255,106,43,.14)" stroke-width="9" fill="none"/><circle cx="42" cy="42" r="32" stroke="#ff6a2b" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${dash} ${circ}"/></svg><div class="lbl">${Math.round(Math.min(progress, 1) * 100)}%<small>${esc(t("used"))}</small></div></div>` : ""}
       </div>
-      <p class="note">${esc(pace)} · ${esc(forecastNote(f))}</p>
+      <p class="note">${esc(pace)}</p>
       ${budgetLimit === 0 ? `<button class="btn" data-go="budgets">${esc(t("setFirstBudget"))}</button>` : ""}
     </div>
     <div class="actions">
-      <button data-sheet="unavailable-scan"><span class="ico">▣</span>${esc(t("scan"))}</button>
-      <button class="hot" data-sheet="import"><span class="ico">⇩</span>${esc(t("import"))}</button>
+      <button class="hot" data-sheet="unavailable-scan"><span class="ico">▣</span>${esc(t("scan"))}</button>
+      <button data-sheet="import"><span class="ico">⇩</span>${esc(t("import"))}</button>
       <button data-sheet="unavailable-auto"><span class="ico">⚡</span>${esc(t("automate"))}</button>
       <button data-go="activity"><span class="ico">☰</span>${esc(t("activity"))}</button>
     </div>
@@ -239,9 +232,9 @@ function homeScreen() {
     ${cardsHtml()}
     ${calendarHtml(new Date())}
     <div class="stats">
-      <div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val">+${esc(money(income))}</div><div class="det">${esc(t("thisMonth"))}</div></div>
-      <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val">−${esc(money(spent))}</div><div class="det">${esc(t("thisMonth"))}</div></div>
-      <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val">${esc(money(income - spent))}</div><div class="det">${esc(income >= spent ? t("positiveCash") : t("spendAbove"))}</div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val income">+${esc(money(income))}</div><div class="det">${esc(t("thisMonth"))}</div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val expense">−${esc(money(spent))}</div><div class="det">${esc(t("thisMonth"))}</div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val accent">${esc(money(income - spent))}</div><div class="det">${esc(income >= spent ? t("positiveCash") : t("spendAbove"))}</div></div>
       <div class="glass stat"><div class="lbl">${esc(t("topCategory"))}</div><div class="val">${top ? esc(money(top[1])) : "—"}</div><div class="det">${top ? esc(t("cat_" + top[0])) : esc(t("noSpending"))}</div></div>
     </div>
     <div class="glass">
@@ -299,7 +292,7 @@ function activityScreen() {
   }
   return `<input class="search" id="search" placeholder="${esc(t("search"))}" value="${esc(state.search)}">
     <div class="chips">${chips}</div>
-    <div class="row-btns" style="margin-bottom:10px"><button class="btn" data-sheet="import">${esc(t("import"))}</button><button class="btn ghost" data-sheet="add-tx">${esc(t("addTx"))}</button></div>
+    <div class="row-btns equal" style="margin-bottom:10px"><button class="btn" data-sheet="import">${esc(t("import"))}</button><button class="btn ghost" data-sheet="add-tx">${esc(t("addTx"))}</button></div>
     ${body}`;
 }
 
@@ -332,14 +325,17 @@ function analyticsScreen() {
       <button class="icon-btn" data-month="1" ${state.monthOffset >= 0 ? "disabled" : ""}>›</button>
     </div>
     <div class="stats">
-      <div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val">${esc(money(income))}</div></div>
-      <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val">${esc(money(expenses))}</div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val income">${esc(money(income))}</div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val expense">${esc(money(expenses))}</div></div>
     </div>
-    <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val">${esc(money(net))}</div></div>
+    <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val ${net >= 0 ? "accent" : "expense"}">${esc(money(net))}</div></div>
     ${calendarHtml(month)}
     ${byCat.length ? `<div class="glass"><div class="section">${esc(t("byCategory"))}</div>
-      <div class="donut-wrap"><div style="width:180px;height:180px;border-radius:50%;background:conic-gradient(${stops || "#333 0 360deg"});mask:radial-gradient(circle, transparent 52%, #000 53%);-webkit-mask:radial-gradient(circle, transparent 52%, #000 53%);"></div></div>
-      ${byCat.map(([cat, amt], i) => `<div style="margin:10px 0"><div class="list-row"><span>${esc(t("cat_" + cat))}</span><strong>${esc(money(amt))} · ${Math.round(amt / total * 100)}%</strong></div><div class="progress"><span style="width:${Math.min(amt / total, 1) * 100}%;background:${palette[i % palette.length]}"></span></div></div>`).join("")}
+      <div class="donut-row">
+        <div class="donut" style="background:conic-gradient(${stops || "#333 0 360deg"})"></div>
+        <div class="legend">${byCat.map(([cat, amt], i) => `<div class="legend-row"><i style="background:${palette[i % palette.length]}"></i><span>${esc(t("cat_" + cat))}</span><strong>${Math.round(amt / total * 100)}%</strong></div>`).join("")}</div>
+      </div>
+      ${byCat.map(([cat, amt], i) => `<div class="cat-line"><div class="list-row"><span>${esc(t("cat_" + cat))}</span><strong>${esc(money(amt))}</strong></div><div class="progress"><span style="width:${Math.min(amt / total, 1) * 100}%;background:${palette[i % palette.length]}"></span></div></div>`).join("")}
     </div>
     <div class="glass"><div class="section">${esc(t("dailySpend"))}</div>
       <div class="bars">${days.map((d) => `<div class="col"><div class="bar" style="height:${Math.max(4, daily[d] / maxD * 110)}px"></div><div class="m">${d}</div></div>`).join("")}</div>
@@ -387,8 +383,7 @@ function subsScreen() {
   const candidates = detected.filter((c) => !known.has(normalizeKey(c.merchant)));
   const active = state.data.subscriptions.filter((s) => s.isActive);
   const monthly = active.reduce((s, x) => s + monthlyCost(x), 0);
-  return `<button class="btn ghost" data-more="">‹ ${esc(t("more"))}</button>
-    <div class="glass"><div class="muted">${esc(t("recurring"))}</div><div class="big" style="font-size:34px;font-weight:800">${esc(money(monthly))}</div>
+  return `<div class="glass"><div class="muted">${esc(t("recurring"))}</div><div class="hero-total">${esc(money(monthly))}</div>
       <div class="note">${esc(t("perMonthYear", { year: money(monthly * 12), n: active.length }))}</div></div>
     ${candidates.length ? `<div class="glass"><div class="section">${esc(t("detected"))}</div><p class="note">${esc(t("detectedHint"))}</p>
       ${candidates.map((c, i) => `<div class="list-row"><div><strong>${esc(c.merchant)}</strong><div class="note">${esc(t("charges", { n: c.occurrences, interval: c.interval, date: shortDate(c.nextExpected) }))}</div></div>
@@ -403,32 +398,31 @@ function subsScreen() {
 function insightsScreen() {
   const list = insights(state.data.transactions, state.data.subscriptions, t, money);
   const prompts = [t("qSpend"), t("qSubs"), t("qBudgets"), t("qSave")];
-  return `<button class="btn ghost" data-more="">‹ ${esc(t("more"))}</button>
-    <div class="glass note">${esc(t("localInsights"))}</div>
+  return `<div class="glass note">${esc(t("localInsights"))}</div>
     ${state.chat.length ? `<div class="chat">${state.chat.map((m) => `<div class="bubble ${m.me ? "me" : "bot"}">${esc(m.text)}${m.me ? "" : `<div class="note">${esc(t("answeredLocal"))}</div>`}</div>`).join("")}</div>`
-      : `<div class="glass"><div class="section">${esc(t("insightsFrom"))}</div>${list.map((ins) => `<div class="glass" style="margin:8px 0;background:${ins.tone === "warning" ? "rgba(255,138,61,.12)" : "rgba(255,106,43,.12)"}"><strong>${esc(ins.title)}</strong><div class="muted">${esc(ins.body)}</div></div>`).join("")}</div>
-        <div class="note">${esc(t("tryAsking"))}</div>${prompts.map((q) => `<button class="btn ghost" data-ask="${esc(q)}" style="margin-top:8px;text-align:left">${esc(q)}</button>`).join("")}`}
+      : `<div class="glass"><div class="section">${esc(t("insightsFrom"))}</div>${list.map((ins) => `<div class="insight ${ins.tone === "warning" ? "warning" : ""}"><strong>${esc(ins.title)}</strong><div class="muted">${esc(ins.body)}</div></div>`).join("")}</div>
+        <div class="note">${esc(t("tryAsking"))}</div>${prompts.map((q) => `<button class="btn ghost" data-ask="${esc(q)}" style="margin-top:6px;text-align:left">${esc(q)}</button>`).join("")}`}
     <div class="askbar"><input class="search" id="ask" placeholder="${esc(t("askPlaceholder"))}" value="${esc(state.ask)}"><button class="icon-btn" data-send="1">↑</button></div>`;
 }
 
 function cardsScreen() {
-  return `<button class="btn ghost" data-more="">‹ ${esc(t("more"))}</button>
-    <div class="list-row"><div class="section" style="margin:0">${esc(t("cardsTitle"))}</div><button class="btn" style="width:auto;padding:8px 12px" data-sheet="add-card">${esc(t("addCard"))}</button></div>
+  return `<div class="list-row"><div class="section" style="margin:0">${esc(t("cardsTitle"))}</div><button class="btn compact" data-sheet="add-card">${esc(t("addCard"))}</button></div>
     ${cardsHtml()}
     ${state.data.accounts.map((a) => `<div class="glass list-row"><div><strong>${esc(a.name)}</strong><div class="note">${esc(a.institution)}${a.last4 ? " •••• " + esc(a.last4) : ""}</div></div>
       <button class="icon-btn" data-edit-card="${esc(a.id)}" style="width:auto;padding:0 8px;font-size:12px">${esc(t("edit"))}</button></div>`).join("")}`;
 }
 
 function settingsScreen() {
-  return `<button class="btn ghost" data-more="">‹ ${esc(t("more"))}</button>
-    <div class="glass"><div class="section">${esc(t("privacy"))}</div><p class="muted">${esc(t("privacyBody"))}</p>
+  return `<div class="glass"><div class="section">${esc(t("privacy"))}</div><p class="muted">${esc(t("privacyBody"))}</p>
       <p class="note">${esc(t("installHint"))}</p></div>
     <div class="glass"><div class="section">${esc(t("language"))}</div>
-      <div class="row-btns"><button class="btn ${state.lang === "en" ? "" : "ghost"}" data-lang="en">${esc(t("english"))}</button>
-      <button class="btn ${state.lang === "id" ? "" : "ghost"}" data-lang="id">${esc(t("indonesian"))}</button></div>
-      <p class="note" style="margin-top:10px">${esc(t("currency"))}: IDR</p></div>
+      <div class="segmented">
+        <button class="${state.lang === "en" ? "on" : ""}" data-lang="en">${esc(t("english"))}</button>
+        <button class="${state.lang === "id" ? "on" : ""}" data-lang="id">${esc(t("indonesian"))}</button>
+      </div>
+      <p class="note" style="margin-top:8px">${esc(t("currency"))}: IDR</p></div>
     <div class="glass"><div class="section">${esc(t("webUnavailable"))}</div>
-      <p class="note">${esc(t("faceId"))}</p><p class="note">${esc(t("shortcuts"))}</p><p class="note">${esc(t("receipt"))}</p><p class="note">${esc(t("notifications"))}</p></div>
+      <p class="note">${esc(t("faceId"))} ${esc(t("shortcuts"))}</p><p class="note">${esc(t("receipt"))} ${esc(t("notifications"))}</p></div>
     <div class="glass">
       <button class="btn" data-demo="load" ${demoLoaded() ? "disabled" : ""}>${esc(demoLoaded() ? t("demoLoaded") : t("loadDemo"))}</button>
       <button class="btn danger" data-demo="clear">${esc(t("deleteDemo"))}</button>
@@ -543,9 +537,9 @@ function sheetHtml() {
     const r = monthlyReport(month, state.data.transactions);
     return `<div class="sheet" data-close-sheet="1"><div class="panel" data-stop="1">
       <h3>${esc(t("report"))} · ${esc(monthLabel(month))}</h3>
-      <div class="stats"><div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val">${esc(money(r.income))}</div></div>
-        <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val">${esc(money(r.expenses))}</div></div></div>
-      <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val">${esc(money(r.net))}</div></div>
+      <div class="stats"><div class="glass stat"><div class="lbl">${esc(t("income"))}</div><div class="val income">${esc(money(r.income))}</div></div>
+        <div class="glass stat"><div class="lbl">${esc(t("expenses"))}</div><div class="val expense">${esc(money(r.expenses))}</div></div></div>
+      <div class="glass stat"><div class="lbl">${esc(t("net"))}</div><div class="val ${r.net >= 0 ? "accent" : "expense"}">${esc(money(r.net))}</div></div>
       <div class="glass"><div class="section">${esc(t("byCatN", { n: r.transactionCount }))}</div>
         ${r.byCategory.map(([c, a]) => `<div class="list-row"><span>${esc(t("cat_" + c))}</span><strong>${esc(money(a))}</strong></div>`).join("")}</div>
       <div class="glass"><div class="section">${esc(t("topMerchants"))}</div>
@@ -611,9 +605,13 @@ function render() {
     </div>`;
     return;
   }
+  const nested = state.tab === "more" && state.more;
   $app.innerHTML = `<div class="shell">
-    <div class="topbar"><h2>${esc(titleFor())}</h2>
-      <button class="icon-btn" data-sheet="import" aria-label="Import">＋</button></div>
+    <div class="topbar">
+      ${nested ? `<button class="icon-btn back" data-more="" aria-label="${esc(t("more"))}">‹</button>` : `<span class="topbar-slot"></span>`}
+      <h2>${esc(titleFor())}</h2>
+      <button class="icon-btn" data-sheet="import" aria-label="Import">＋</button>
+    </div>
     <div class="screen">${screenHtml()}</div>
     <nav class="tabbar">
       ${[["home", "⌂", "home"], ["activity", "☰", "activity"], ["analytics", "▤", "analytics"], ["budgets", "◉", "budgets"], ["more", "•••", "more"]]
