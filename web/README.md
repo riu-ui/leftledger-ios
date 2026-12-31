@@ -6,6 +6,7 @@ Installable web version of Leftledger for testing on iPhone Safari before a nati
 
 ```bash
 cd web
+npm run build
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
